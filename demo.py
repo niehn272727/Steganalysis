@@ -1,33 +1,42 @@
-"""Chay thu cac module: evaluation, splits, validate (du lieu gia)."""
-import numpy as np, pandas as pd, tempfile, os
-from evaluation.metrics import evaluate_binary, choose_threshold_on_validation, results_table
-from evaluation.splits import group_split, check_no_leakage
+"""Demo pipeline Steganalysis."""
+
+import os
 from inference.validate import validate_file
 
-print("1) Module danh gia (100 Stego, phat hien 80)")
-r = evaluate_binary([1]*100, [0.9]*80 + [0.1]*20)
-print("   Recall =", r["recall"], "| bo sot (FN) =", r["fn"])
 
-print("2) So sanh 2 mo hinh gia tren cung tap test")
-rng = np.random.default_rng(0)
-y = rng.integers(0, 2, 1000)
-good = np.clip(y*0.6 + rng.normal(0.2, 0.2, 1000), 0, 1)
-bad = rng.random(1000)
-print(results_table({"mo_hinh_tot": evaluate_binary(y, good),
-                     "mo_hinh_ngau_nhien": evaluate_binary(y, bad)})[["accuracy","recall","roc_auc"]].round(3))
+def load_data():
+    cover_dir = "data/cover"
+    stego_dir = "data/stego"
 
-print("3) Chia du lieu 70/15/15 theo group_id")
-df = pd.DataFrame({"group_id": [i for i in range(200) for _ in range(2)], "label": [0,1]*200})
-out = group_split(df)
-print("   ti le:", out["split"].value_counts(normalize=True).round(2).to_dict())
-print("   khong ro ri du lieu:", check_no_leakage(out))
+    cover_files = [
+        os.path.join(cover_dir, f)
+        for f in os.listdir(cover_dir)
+        if f.lower().endswith((".png", ".jpg", ".jpeg"))
+    ]
 
-print("4) Kiem tra file dau vao")
-d = tempfile.mkdtemp()
-for name in ["a.png", "b.wav"]:
-    p = os.path.join(d, name); open(p, "wb").write(b"x")
-    print("  ", name, "->", validate_file(p))
-try:
-    validate_file("khong_ton_tai.png")
-except FileNotFoundError:
-    print("   file khong ton tai -> bao loi dung")
+    stego_files = [
+        os.path.join(stego_dir, f)
+        for f in os.listdir(stego_dir)
+        if f.lower().endswith((".png", ".jpg", ".jpeg"))
+    ]
+
+    return cover_files, stego_files
+
+
+print("=== STEGANALYSIS DEMO ===")
+
+cover_files, stego_files = load_data()
+
+print(f"\n1) Du lieu Cover: {len(cover_files)} file")
+print(f"2) Du lieu Stego: {len(stego_files)} file")
+
+print("\n3) Kiem tra file:")
+
+for path in cover_files + stego_files:
+    result = validate_file(path)
+    print(f"   {path} -> {result}")
+
+print("\n4) Tong ket")
+print(f"   Cover: {len(cover_files)}")
+print(f"   Stego: {len(stego_files)}")
+print(f"   Tong so anh: {len(cover_files) + len(stego_files)}")
