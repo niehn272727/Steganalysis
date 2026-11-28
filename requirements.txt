@@ -1,0 +1,16 @@
+numpy
+pandas
+scipy
+scikit-learn
+xgboost
+torch
+opencv-python
+Pillow
+librosa
+soundfile
+matplotlib
+seaborn
+plotly
+tensorboard
+streamlit
+pytest
