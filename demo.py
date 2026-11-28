@@ -1,4 +1,4 @@
-git add demo.py"""Chay thu cac module: evaluation, splits, validate (du lieu gia)."""
+"""Chay thu cac module: evaluation, splits, validate (du lieu gia)."""
 import numpy as np, pandas as pd, tempfile, os
 from evaluation.metrics import evaluate_binary, choose_threshold_on_validation, results_table
 from evaluation.splits import group_split, check_no_leakage
