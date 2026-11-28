@@ -8,7 +8,7 @@ y_score = []
 
 for item in results:
     true_label = 1 if item["actual"] == "Stego" else 0
-    score = 1.0 if item["predicted"] == "Stego" else 0.0
+    score = item["score"]
 
     y_true.append(true_label)
     y_score.append(score)
