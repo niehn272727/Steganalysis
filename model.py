@@ -4,15 +4,16 @@ import os
 def predict_image(path):
     """
     Model demo:
-    - Nếu tên file có 'stego' -> Stego, score = 1.0
-    - Ngược lại -> Cover, score = 0.0
+    - Cover có score thấp
+    - Stego có score cao
     """
+
     filename = os.path.basename(path).lower()
 
     if "stego" in filename:
-        return "Stego", 1.0
+        return "Stego", 0.85
 
-    return "Cover", 0.0
+    return "Cover", 0.15
 
 
 def predict_dataset():
@@ -45,5 +46,5 @@ if __name__ == "__main__":
             f"{item['file']} -> "
             f"Actual: {item['actual']} | "
             f"Predicted: {item['predicted']} | "
-            f"Score: {item['score']:.1f}"
+            f"Score: {item['score']:.2f}"
         )

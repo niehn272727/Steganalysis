@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Steganalysis Demo</title>
+</head>
+
+<body>
+    <h1>Steganalysis Demo</h1>
+
+    <p>Kiểm tra ảnh Cover / Stego</p>
+
+    <form method="POST" enctype="multipart/form-data">
+        <input type="file" name="image" accept=".png,.jpg,.jpeg" required>
+        <button type="submit">Phân tích ảnh</button>
+    </form>
+
+    {% if result %}
+        {% if result.error %}
+            <p>{{ result.error }}</p>
+        {% else %}
+            <h2>Kết quả</h2>
+
+            <p>
+                Tên file:
+                <strong>{{ result.filename }}</strong>
+            </p>
+
+            <p>
+                Dự đoán:
+                <strong>{{ result.prediction }}</strong>
+            </p>
+
+            <p>
+                Score:
+                <strong>{{ "%.2f"|format(result.score) }}</strong>
+            </p>
+        {% endif %}
+    {% endif %}
+</body>
+</html>
