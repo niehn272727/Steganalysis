@@ -3,6 +3,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from PIL import Image
+import features.extract_image_features as pipeline
+
 from features.extract_image_features import (
     load_metadata,
     resolve_image_path,
@@ -139,9 +142,23 @@ def test_path_outside_data():
         resolve_image_path("../outside.png")
 
 
-def test_full_extraction_pipeline(tmp_path):
+def test_full_extraction_pipeline(tmp_path, monkeypatch):
+    data_dir = tmp_path / "data"
+
+    monkeypatch.setattr(pipeline, "DATA_DIR", data_dir)
+
+    image_path = data_dir / valid_row()["file"]
+    image_path.parent.mkdir(parents=True, exist_ok=True)
+
+    rng = np.random.default_rng(42)
+    image = rng.integers(
+        0, 256, size=(64, 64), dtype=np.uint8
+    )
+
+    Image.fromarray(image).save(image_path)
+
     path = write_metadata(tmp_path, [valid_row()])
-    df = load_metadata(path)
+    df = load_metadata(path) 
 
     matrix, times, total_time = extract_features(df)
 
