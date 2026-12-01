@@ -12,3 +12,9 @@ data/processed/*
 .env
 .venv/
 runs/
+# Image ML synthetic experiment artifacts
+models/image_ml_smoke/
+results/image_ml_smoke/
+
+# Pytest cache
+.pytest_cache/
