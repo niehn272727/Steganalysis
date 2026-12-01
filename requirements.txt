@@ -14,3 +14,4 @@ plotly
 tensorboard
 streamlit
 pytest
+sealwatch==2026.6 
