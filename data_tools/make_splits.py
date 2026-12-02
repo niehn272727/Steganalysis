@@ -6,7 +6,7 @@ import pandas as pd
 sys.path.insert(0, os.getcwd())  # chạy từ thư mục gốc dự án
 from evaluation.splits import check_no_leakage, group_split
 
-META_FILES = ["data/metadata/image_metadata.csv"]  # sau này thêm file âm thanh
+META_FILES = ["data/metadata/image_metadata.csv", "data/metadata/audio_metadata.csv"]
 OUT_SPLITS = "data/metadata/splits.csv"
 OUT_STATS = "data/metadata/dataset_stats.csv"
 SEED = 42
