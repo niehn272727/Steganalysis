@@ -14,7 +14,7 @@ VARIANTS = [
     ("Suniward", "suniward", 1, "stego", "S-UNIWARD", PAYLOAD),
 ]
 
-COLUMNS = ["sample_id", "group_id", "modality", "label", "class_name",
+COLUMNS = ["sample_id", "group_id", "cover_id", "modality", "label", "class_name",
            "embed_method", "payload", "payload_unit", "source", "file_path",
            "format", "height", "width", "sample_rate", "duration_s"]
 
@@ -40,6 +40,7 @@ with open(OUT, "w", newline="", encoding="utf-8") as f:
             writer.writerow({
                 "sample_id": f"img_{img_id}_{suffix}",
                 "group_id": f"img_{img_id}",
+                "cover_id": f"img_{img_id}",
                 "modality": "image",
                 "label": label,
                 "class_name": cls,
