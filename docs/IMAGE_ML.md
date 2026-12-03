@@ -1,11 +1,17 @@
 
 # StegaDetect – Image Machine Learning Module
 
-> Project: StegaDetect – Image & Audio Steganalysis System
-> Module: Image Machine Learning
-> Responsibility: TV2
-> Updated: 03/12/2026
-> Status: Pilot implementation and benchmark completed.
+
+> **Project:** StegaDetect – Image & Audio Steganalysis System
+>
+> **Module:** Image Machine Learning
+>
+> **Responsibility:** TV2
+>
+> **Updated:** 03/12/2026
+>
+> **Status:** Pilot implementation and benchmark completed.
+
 
 ## 1. Tổng quan và mục tiêu nghiên cứu
 
@@ -532,9 +538,9 @@ SPAM sử dụng các thống kê chuyển tiếp Markov để biểu diễn s�
 
 Ảnh grayscale được biểu diễn dưới dạng ma trận:
 
-$$
+```math
 I \in \{0,1,\ldots,255\}^{H \times W}
-$$
+```
 
 Trong đó:
 
@@ -545,17 +551,17 @@ Trong đó:
 
 Trong thực nghiệm Pilot:
 
-$$
+```math
 H = W = 256
-$$
+```
 
 ### 6.3. Tính sai phân pixel
 
 Sai phân theo một hướng không gian được biểu diễn tổng quát:
 
-$$
+```math
 D_{i,j}^{(u,v)} = I_{i,j} - I_{i+u,j+v}
-$$
+```
 
 Trong đó (u,v) biểu diễn hướng giữa hai pixel lân cận.
 
@@ -575,27 +581,27 @@ Các phép tính chỉ thực hiện tại những vị trí có chỉ số pixe
 
 Để giới hạn số trạng thái thống kê, sai phân được giới hạn trong miền:
 
-$$
+```math
 D \in [-T,T]
-$$
+```
 
 Phép giới hạn có thể biểu diễn:
 
-$$
+```math
 \widetilde{D} = \max(-T,\min(T,D))
-$$
+```
 
 Cấu hình triển khai sử dụng:
 
-$$
+```math
 T = 3
-$$
+```
 
 Do đó, miền giá trị sau khi giới hạn gồm bảy trạng thái:
 
-$$
+```math
 \{-3,-2,-1,0,1,2,3\}
-$$
+```
 
 Việc giới hạn miền sai phân giúp kiểm soát số chiều đặc trưng và tập trung vào các biến động pixel có biên độ nhỏ.
 
@@ -605,11 +611,11 @@ Mô hình Markov bậc hai xem xét sự phụ thuộc của một trạng thái
 
 Dạng xác suất chuyển tiếp tổng quát:
 
-$$
+```math
 M_{a,b,c}
 =
 P(D_{k+2}=c \mid D_k=a,D_{k+1}=b)
-$$
+```
 
 Trong đó:
 
@@ -618,12 +624,12 @@ Trong đó:
 
 Dạng ước lượng xác suất có điều kiện:
 
-$$
+```math
 M_{a,b,c}
 =
 \frac{N(a,b,c)}
 {\sum_{z=-T}^{T}N(a,b,z)}
-$$
+```
 
 Trong đó N(a,b,c) là số lần xuất hiện của bộ ba trạng thái tương ứng.
 
@@ -647,29 +653,29 @@ Các đặc trưng theo hướng chéo được tổng hợp thành nhóm Diagon
 
 Với T = 3, số trạng thái là:
 
-$$
+```math
 2T+1=7
-$$
+```
 
 Số tổ hợp của ba trạng thái:
 
-$$
+```math
 (2T+1)^3=7^3=343
-$$
+```
 
 Mỗi nhóm tạo ra 343 đặc trưng.
 
 Vector SPAM cuối cùng có số chiều:
 
-$$
+```math
 d_{\text{SPAM}}=2 \times 343=686
-$$
+```
 
 Vector đầu ra:
 
-$$
+```math
 \mathbf{x}_{\text{SPAM}}\in\mathbb{R}^{686}
-$$
+```
 
 ### 6.7. Lưu đồ thuật toán SPAM-686
 
@@ -797,9 +803,9 @@ Các thành phần chính gồm:
 
 Phần dư tuyến tính có thể được biểu diễn tổng quát:
 
-$$
+```math
 R_k = I * K_k
-$$
+```
 
 Trong đó:
 
@@ -810,9 +816,9 @@ Trong đó:
 
 Ví dụ minh họa bộ lọc sai phân bậc nhất:
 
-$$
+```math
 K=[-1,1]
-$$
+```
 
 Bộ lọc này biểu diễn sự thay đổi giữa các pixel lân cận.
 
@@ -828,12 +834,12 @@ Phần dư được lượng tử hóa theo bước lượng tử q.
 
 Dạng biểu diễn tổng quát:
 
-$$
+```math
 Q_{i,j}
 =
 \operatorname{round}
 \left(\frac{R_{i,j}}{q}\right)
-$$
+```
 
 Trong đó:
 
@@ -863,11 +869,11 @@ Sau khi lượng tử hóa, các giá trị phần dư được giới hạn tro
 
 Dạng biểu diễn tổng quát:
 
-$$
+```math
 \widetilde{Q}_{i,j}
 =
 \max(-T,\min(T,Q_{i,j}))
-$$
+```
 
 Trong đó T là giới hạn trạng thái của thống kê phần dư.
 
@@ -881,12 +887,12 @@ Co-occurrence biểu diễn tần suất xuất hiện đồng thời của các
 
 Đối với một chuỗi phần dư gồm bốn trạng thái, thống kê đồng xuất hiện có thể biểu diễn:
 
-$$
+```math
 C(a,b,c,d)
 =
 \frac{N(a,b,c,d)}
 {\sum_{u,v,w,z}N(u,v,w,z)}
-$$
+```
 
 Trong đó:
 
@@ -912,22 +918,22 @@ Các nhóm thống kê được tổ chức thành nhiều submodel.
 
 Cấu hình Full SRM sử dụng trong module tạo ra:
 
-$$
+```math
 N_{\text{submodels}}=106
-$$
+```
 
 Sau khi làm phẳng và kết hợp các submodel:
 
-$$
+```math
 d_{\text{SRM}}=34671
-$$
+```
 
 Vector đầu ra:
 
-$$
+```math
 \mathbf{x}_{\text{SRM}}
 \in\mathbb{R}^{34671}
-$$
+```
 
 Số chiều 34671 là kết quả của cấu hình Full SRM cụ thể được triển khai bởi Sealwatch.
 
@@ -1076,11 +1082,11 @@ Do đó, nghiên cứu hiện tại không được xem là bản tái lập ho�
 
 Tập dữ liệu đặc trưng được biểu diễn:
 
-$$
+```math
 \mathcal{D}
 =
 \{(\mathbf{x}_i,y_i)\}_{i=1}^{N}
-$$
+```
 
 Trong đó:
 
@@ -1090,15 +1096,15 @@ Trong đó:
 
 Đối với SPAM:
 
-$$
+```math
 \mathbf{x}_i\in\mathbb{R}^{686}
-$$
+```
 
 Đối với Full SRM:
 
-$$
+```math
 \mathbf{x}_i\in\mathbb{R}^{34671}
-$$
+```
 
 Mục tiêu là xây dựng bộ phân loại có khả năng phân biệt ảnh Cover và Stego dựa trên vector đặc trưng.
 
@@ -1110,9 +1116,9 @@ Mỗi cây mới được bổ sung nhằm cải thiện hàm mục tiêu của 
 
 Đầu ra thô của mô hình có thể biểu diễn:
 
-$$
+```math
 z_i=b+\sum_{k=1}^{K}f_k(\mathbf{x}_i)
-$$
+```
 
 Trong đó:
 
@@ -1123,9 +1129,9 @@ Trong đó:
 
 Đối với bài toán phân loại nhị phân, hàm sigmoid chuyển điểm thô thành điểm dự đoán Stego:
 
-$$
+```math
 p_i=\frac{1}{1+e^{-z_i}}
-$$
+```
 
 Giá trị p_i nằm trong khoảng từ 0 đến 1.
 
@@ -1137,13 +1143,13 @@ Trong quá trình boosting, learning rate kiểm soát mức đóng góp của c
 
 Quá trình cập nhật điểm dự đoán thô có thể biểu diễn:
 
-$$
+```math
 z_i^{(t)}
 =
 z_i^{(t-1)}
 +
 \eta f_t(\mathbf{x}_i)
-$$
+```
 
 Trong đó:
 
@@ -1161,7 +1167,7 @@ Trong biểu thức tổng các cây ở trên, hệ số learning rate có th�
 
 Hàm mất mát cho một mẫu:
 
-$$
+```math
 l(y_i,p_i)
 =
 -\left[
@@ -1169,7 +1175,7 @@ y_i\log(p_i)
 +
 (1-y_i)\log(1-p_i)
 \right]
-$$
+```
 
 Hàm mất mát tăng khi mô hình đưa ra dự đoán sai với điểm dự đoán có độ chắc chắn cao.
 
@@ -1186,24 +1192,24 @@ Logloss trên Validation được sử dụng để theo dõi quá trình huấn
 
 Hàm mục tiêu tổng quát của XGBoost:
 
-$$
+```math
 \mathcal{L}
 =
 \sum_{i=1}^{N}l(y_i,p_i)
 +
 \sum_{k=1}^{K}\Omega(f_k)
-$$
+```
 
 Thành phần regularization của một cây có thể biểu diễn:
 
-$$
+```math
 \Omega(f)
 =
 \gamma L
 +
 \frac{1}{2}\lambda
 \sum_{j=1}^{L}w_j^2
-$$
+```
 
 Trong đó:
 
@@ -1222,33 +1228,33 @@ Module sử dụng thư viện XGBoost để thực hiện quá trình tối ưu
 
 Tại vòng boosting thứ t, XGBoost sử dụng thông tin đạo hàm bậc nhất và bậc hai của hàm mất mát.
 
-$$
+```math
 g_i
 =
 \frac{\partial l(y_i,z_i)}
 {\partial z_i}
-$$
+```
 
-$$
+```math
 h_i
 =
 \frac{\partial^2 l(y_i,z_i)}
 {\partial z_i^2}
-$$
+```
 
 Đối với Binary Log Loss kết hợp sigmoid:
 
-$$
+```math
 g_i=p_i-y_i
-$$
+```
 
-$$
+```math
 h_i=p_i(1-p_i)
-$$
+```
 
 Xấp xỉ hàm mục tiêu tại vòng boosting thứ t:
 
-$$
+```math
 \widetilde{\mathcal{L}}^{(t)}
 =
 \sum_{i=1}^{N}
@@ -1259,7 +1265,7 @@ g_i f_t(\mathbf{x}_i)
 \right]
 +
 \Omega(f_t)
-$$
+```
 
 Các thông tin gradient và Hessian hỗ trợ quá trình lựa chọn cấu trúc cây và trọng số nút lá.
 
@@ -1269,13 +1275,13 @@ Gọi G và H lần lượt là tổng gradient và tổng Hessian của các m�
 
 Trọng số tối ưu của nút lá trong dạng mục tiêu L2:
 
-$$
+```math
 w^*=-\frac{G}{H+\lambda}
-$$
+```
 
 Mức cải thiện khi chia một nút thành hai nút con:
 
-$$
+```math
 Gain
 =
 \frac{1}{2}
@@ -1288,7 +1294,7 @@ Gain
 {H_L+H_R+\lambda}
 \right]
 -\gamma
-$$
+```
 
 Trong đó:
 
@@ -1325,24 +1331,24 @@ Ngưỡng phân loại không được cố định bắt buộc tại 0.5.
 
 Với điểm dự đoán p và ngưỡng tau:
 
-$$
+```math
 \hat{y}
 =
 \begin{cases}
 1,&p\geq\tau\\
 0,&p<\tau
 \end{cases}
-$$
+```
 
 Ngưỡng được lựa chọn dựa trên F1-score của tập Validation:
 
-$$
+```math
 \tau^*
 =
 \underset{\tau\in\mathcal{T}}
 {\operatorname{argmax}}
 \ F_1(\tau)
-$$
+```
 
 Trong đó T là tập các ngưỡng ứng viên được xác định từ điểm dự đoán trên Validation.
 
@@ -1578,9 +1584,9 @@ data/processed/image_ml_pilot/
 
 Kích thước ma trận đặc trưng:
 
-$$
+```math
 X_{\text{SPAM}}\in\mathbb{R}^{600\times686}
-$$
+```
 
 Kiểu dữ liệu: float32.
 
@@ -1606,9 +1612,9 @@ data/processed/image_ml_srm_pilot/
 
 Kích thước ma trận đặc trưng:
 
-$$
+```math
 X_{\text{SRM}}\in\mathbb{R}^{600\times34671}
-$$
+```
 
 Kiểu dữ liệu: float32.
 
@@ -1793,10 +1799,10 @@ Trong đó:
 
 Accuracy biểu diễn tỷ lệ mẫu được phân loại đúng:
 
-$$
+```math
 Accuracy=
 \frac{TP+TN}{TP+TN+FP+FN}
-$$
+```
 
 Accuracy có thể gây hiểu nhầm khi số lượng mẫu giữa hai lớp không cân bằng.
 
@@ -1804,10 +1810,10 @@ Accuracy có thể gây hiểu nhầm khi số lượng mẫu giữa hai lớp k
 
 Precision biểu diễn tỷ lệ ảnh thực sự là Stego trong số các ảnh được dự đoán là Stego:
 
-$$
+```math
 Precision=
 \frac{TP}{TP+FP}
-$$
+```
 
 Precision thấp cho thấy các dự đoán Stego chứa nhiều trường hợp báo động sai.
 
@@ -1815,10 +1821,10 @@ Precision thấp cho thấy các dự đoán Stego chứa nhiều trường hợ
 
 Recall biểu diễn tỷ lệ ảnh Stego được phát hiện đúng:
 
-$$
+```math
 Recall=
 \frac{TP}{TP+FN}
-$$
+```
 
 Recall cao cho thấy mô hình bỏ sót ít ảnh Stego hơn.
 
@@ -1828,11 +1834,11 @@ Tuy nhiên, Recall cao không đảm bảo khả năng nhận diện chính xác
 
 F1-score là trung bình điều hòa của Precision và Recall:
 
-$$
+```math
 F_1=
 \frac{2\times Precision\times Recall}
 {Precision+Recall}
-$$
+```
 
 F1-score được sử dụng để lựa chọn ngưỡng phân loại trên Validation.
 
@@ -1840,10 +1846,10 @@ F1-score được sử dụng để lựa chọn ngưỡng phân loại trên Va
 
 FPR biểu diễn tỷ lệ ảnh Cover bị nhận nhầm thành Stego:
 
-$$
+```math
 FPR=
 \frac{FP}{FP+TN}
-$$
+```
 
 FPR là chỉ số quan trọng trong steganalysis vì tỷ lệ báo động sai cao có thể làm giảm giá trị sử dụng của hệ thống.
 
@@ -1851,10 +1857,10 @@ FPR là chỉ số quan trọng trong steganalysis vì tỷ lệ báo động sa
 
 FNR biểu diễn tỷ lệ ảnh Stego bị bỏ sót:
 
-$$
+```math
 FNR=
 \frac{FN}{FN+TP}
-$$
+```
 
 FNR càng thấp thì tỷ lệ bỏ sót ảnh Stego càng nhỏ.
 
@@ -1862,10 +1868,10 @@ FNR càng thấp thì tỷ lệ bỏ sót ảnh Stego càng nhỏ.
 
 Detection Error với trọng số hai lớp bằng nhau được tính:
 
-$$
+```math
 P_E=
 \frac{FPR+FNR}{2}
-$$
+```
 
 Giá trị thấp hơn thể hiện kết quả phân loại tốt hơn theo tiêu chí cân bằng giữa hai loại lỗi.
 
@@ -1877,21 +1883,21 @@ Detection Error trong tài liệu này được tính tại ngưỡng phân lo�
 
 Balanced Accuracy là trung bình của Recall và Specificity:
 
-$$
+```math
 Specificity=
 \frac{TN}{TN+FP}
-$$
+```
 
-$$
+```math
 BalancedAccuracy=
 \frac{Recall+Specificity}{2}
-$$
+```
 
 Từ định nghĩa trên:
 
-$$
+```math
 BalancedAccuracy=1-P_E
-$$
+```
 
 Chỉ số này hỗ trợ đánh giá công bằng hơn khi số lượng ảnh Cover và Stego khác nhau.
 
@@ -1899,19 +1905,19 @@ Chỉ số này hỗ trợ đánh giá công bằng hơn khi số lượng ảnh
 
 ROC Curve biểu diễn quan hệ giữa True Positive Rate và False Positive Rate khi thay đổi ngưỡng phân loại.
 
-$$
+```math
 TPR=Recall
-$$
+```
 
-$$
+```math
 ROC(\tau)=(FPR(\tau),TPR(\tau))
-$$
+```
 
 ROC-AUC là diện tích dưới đường cong ROC:
 
-$$
+```math
 AUC=\int_0^1 TPR(FPR)\,dFPR
-$$
+```
 
 Ý nghĩa:
 
@@ -1940,15 +1946,15 @@ Nghiên cứu ghi nhận:
 
 Thời gian phân loại trên ma trận đặc trưng:
 
-$$
+```math
 t_{\text{classifier}}
 =
 \frac{t_{\text{batch prediction}}}{N}
-$$
+```
 
 Thời gian End-to-End bao gồm:
 
-$$
+```math
 t_{\text{E2E}}
 =
 t_{\text{image loading}}
@@ -1956,7 +1962,7 @@ t_{\text{image loading}}
 t_{\text{feature extraction}}
 +
 t_{\text{classification}}
-$$
+```
 
 Thời gian thực tế còn có thể bao gồm chi phí kiểm tra đầu vào và xử lý kết quả.
 
@@ -2003,9 +2009,9 @@ Các khác biệt chính nằm ở phương pháp trích xuất đặc trưng v�
 
 Dung lượng MB được tính theo hệ thập phân:
 
-$$
+```math
 1\ MB=10^6\ bytes
-$$
+```
 
 Dung lượng trên biểu diễn phần dữ liệu của ma trận float32, không bao gồm toàn bộ overhead của file và chương trình.
 
@@ -2382,9 +2388,9 @@ Hình: So sánh số chiều vector và dung lượng ma trận đặc trưng.
 
 Tỷ lệ số chiều:
 
-$$
+```math
 \frac{34671}{686}\approx50.54
-$$
+```
 
 Vì hai ma trận có cùng số mẫu và cùng kiểu float32, tỷ lệ dung lượng phần dữ liệu đặc trưng cũng xấp xỉ 50.54 lần.
 
@@ -3130,15 +3136,15 @@ Sự chênh lệch giữa số chiều đặc trưng và số lượng mẫu có
 
 FPR của SPAM:
 
-$$
+```math
 FPR_{\text{SPAM}}=85.19\%
-$$
+```
 
 FPR của Full SRM:
 
-$$
+```math
 FPR_{\text{SRM}}=77.78\%
-$$
+```
 
 Cả hai mô hình đều nhận nhầm nhiều ảnh Cover thành Stego.
 
@@ -3160,9 +3166,9 @@ Các phương pháp trên cần được lựa chọn và đánh giá bằng Val
 
 Dataset hiện tại có tỷ lệ:
 
-$$
+```math
 Cover:Stego=1:2
-$$
+```
 
 Việc sử dụng F1-score của lớp Stego để lựa chọn ngưỡng có thể dẫn đến xu hướng ưu tiên phát hiện lớp Stego.
 
@@ -3239,9 +3245,9 @@ Full Dataset dự kiến gồm 30000 ảnh.
 
 Dung lượng ma trận đặc trưng float32 được tính:
 
-$$
+```math
 Storage=N\times d\times4
-$$
+```
 
 Trong đó:
 
