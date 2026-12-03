@@ -63,7 +63,7 @@ from evaluation.interface import (
 ROOT_DIR = Path(__file__).resolve().parents[1]
 
 DEFAULT_MODEL_DIR = (
-    ROOT_DIR / "models" / "image_ml"
+    ROOT_DIR / "models" / "image_ml_spam_benchmark"
 )
 
 
