@@ -2,7 +2,7 @@
 """
 StegaDetect - Image Steganalysis using Machine Learning.
 
-Feature extractor: SPAM-686 (Sealwatch).
+Feature extractors: SPAM-686 and Full SRM (Sealwatch).
 Classifier: XGBoost.
 Labels: Cover = 0, Stego = 1.
 
@@ -14,6 +14,10 @@ https://scikit-learn.org/stable/modules/model_evaluation.html
 SPAM reference:
 Pevny, Bas and Fridrich (2010).
 DOI: 10.1109/TIFS.2010.2045842
+
+SRM reference:
+Fridrich and Kodovsky (2012).
+DOI: 10.1109/TIFS.2012.2190402
 """
 
 import argparse
@@ -36,7 +40,10 @@ from sklearn.metrics import ConfusionMatrixDisplay
 
 from features.spam import NUM_FEATURES
 
-from features.extract_image_features import load_metadata
+from features.extract_image_features import (
+    load_metadata,
+    get_feature_spec,
+)
 
 from evaluation.metrics import (
     evaluate_binary,
@@ -66,6 +73,23 @@ DEFAULT_RESULT_DIR = (
 
 MODEL_NAME = "SPAM-686 + XGBoost"
 
+
+def get_model_name(feature_extractor="spam"):
+    spec = get_feature_spec(feature_extractor)
+    return f"{spec['name']} + XGBoost"
+
+
+def get_xgb_params(n_jobs=None):
+    params = XGB_PARAMS.copy()
+
+    if n_jobs is not None:
+        if n_jobs < 1:
+            raise ValueError("n_jobs must be positive.")
+
+        params["n_jobs"] = n_jobs
+
+    return params
+
 RANDOM_STATE = 42
 
 LABEL_MAPPING = {
@@ -89,21 +113,24 @@ XGB_PARAMS = {
 }
 
 
-def build_model():
+def build_model(n_jobs=None):
     """Initialize the XGBoost binary classifier."""
-    return XGBClassifier(**XGB_PARAMS)
+    return XGBClassifier(**get_xgb_params(n_jobs))
 
 # ==========================================
 # 2. DATA LOADING AND VALIDATION
 # ==========================================
 
-def load_training_data(feature_dir):
-    """Load SPAM features and their corresponding metadata."""
+def load_training_data(feature_dir, feature_extractor="spam"):
+    """Load extracted features and corresponding metadata."""
+
+    spec = get_feature_spec(feature_extractor)
+    dimension = spec["dimension"]
 
     feature_dir = Path(feature_dir)
 
-    feature_path = feature_dir / "spam_features.npy"
-    metadata_path = feature_dir / "spam_metadata.csv"
+    feature_path = feature_dir / f"{feature_extractor}_features.npy"
+    metadata_path = feature_dir / f"{feature_extractor}_metadata.csv"
 
     if not feature_path.is_file():
         raise FileNotFoundError(
@@ -115,9 +142,9 @@ def load_training_data(feature_dir):
 
     X = np.load(feature_path, allow_pickle=False)
 
-    if X.ndim != 2 or X.shape[1] != NUM_FEATURES:
+    if X.ndim != 2 or X.shape[1] != dimension:
         raise ValueError(
-            f"Expected feature matrix (N, {NUM_FEATURES}), "
+            f"Expected feature matrix (N, {dimension}), "
             f"got {X.shape}"
         )
 
@@ -184,7 +211,11 @@ def prepare_splits(X, y, metadata):
 # 3. MODEL TRAINING
 # ==========================================
 
-def train_model(datasets):
+def train_model(
+    datasets,
+    feature_extractor="spam",
+    n_jobs=None,
+):
     """Train XGBoost with validation-based early stopping."""
 
     X_train = datasets["train"]["X"]
@@ -193,10 +224,16 @@ def train_model(datasets):
     X_val = datasets["val"]["X"]
     y_val = datasets["val"]["y"]
 
-    model = build_model()
+    model_name = get_model_name(feature_extractor)
+
+    model = (
+        build_model()
+        if n_jobs is None
+        else build_model(n_jobs=n_jobs)
+    )
 
     print("\nTraining XGBoost classifier...")
-    print(f"Model: {MODEL_NAME}")
+    print(f"Model: {model_name}")
 
     start_time = time.perf_counter()
 
@@ -365,8 +402,12 @@ def save_visualizations(
     metrics,
     predictions,
     result_dir,
+    feature_extractor="spam",
 ):
     """Generate evaluation figures for the research report."""
+
+    model_name = get_model_name(feature_extractor)
+    spec = get_feature_spec(feature_extractor)
 
     from xgboost import plot_importance
 
@@ -393,7 +434,7 @@ def save_visualizations(
         ax=ax,
     )
 
-    ax.set_title(f"Confusion Matrix\n{MODEL_NAME}")
+    ax.set_title(f"Confusion Matrix\n{model_name}")
 
     fig.tight_layout()
 
@@ -430,7 +471,7 @@ def save_visualizations(
 
     ax.set_xlabel("False Positive Rate")
     ax.set_ylabel("True Positive Rate")
-    ax.set_title(f"ROC Curve\n{MODEL_NAME}")
+    ax.set_title(f"ROC Curve\n{model_name}")
 
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1.02)
@@ -480,7 +521,7 @@ def save_visualizations(
 
     ax.set_xlabel("Boosting Round")
     ax.set_ylabel("Log Loss")
-    ax.set_title(f"Learning Curve\n{MODEL_NAME}")
+    ax.set_title(f"Learning Curve\n{model_name}")
 
     ax.legend()
     ax.grid(alpha=0.3)
@@ -515,7 +556,7 @@ def save_visualizations(
         )
 
         ax.set_xlabel("Average Gain")
-        ax.set_ylabel("SPAM Feature Index")
+        ax.set_ylabel(f"{spec['name']} Feature Index")
 
     else:
         ax.text(
@@ -528,7 +569,7 @@ def save_visualizations(
         )
 
     ax.set_title(
-        f"Top 20 Important Features\n{MODEL_NAME}"
+        f"Top 20 Important Features\n{model_name}"
     )
 
     fig.tight_layout()
@@ -564,8 +605,13 @@ def save_artifacts(
     predictions,
     model_dir,
     result_dir,
+    feature_extractor="spam",
+    n_jobs=None,
 ):
     """Save trained model and reproducible experiment artifacts."""
+
+    spec = get_feature_spec(feature_extractor)
+    model_name = get_model_name(feature_extractor)
 
     model_dir = Path(model_dir)
     result_dir = Path(result_dir)
@@ -577,7 +623,7 @@ def save_artifacts(
     # 6.1. Save trained XGBoost model
     # --------------------------------------
 
-    model_path = model_dir / "spam_xgboost.json"
+    model_path = model_dir / f"{feature_extractor}_xgboost.json"
 
     model.save_model(str(model_path))
 
@@ -586,20 +632,28 @@ def save_artifacts(
     # --------------------------------------
 
     config = {
-        "model_name": MODEL_NAME,
+        "model_name": model_name,
         "modality": "image",
         "classifier": "XGBClassifier",
-        "feature_extractor": "SPAM-686",
+        "feature_extractor": spec["name"],
         "feature_backend": "Sealwatch",
-        "feature_dimension": NUM_FEATURES,
+        "feature_dimension": spec["dimension"],
         "feature_dtype": "float32",
-        "spam_threshold_T": 3,
+        **(
+            {"spam_threshold_T": 3}
+            if feature_extractor == "spam"
+            else {
+                "srm_qs": spec["parameters"]["qs"],
+                "srm_directional": spec["parameters"]["directional"],
+                "srm_num_submodels": spec["parameters"]["num_submodels"],
+            }
+        ),
         "label_mapping": LABEL_MAPPING,
         "classification_threshold": training_info["threshold"],
         "threshold_selection": "maximum validation F1",
         "best_iteration": training_info["best_iteration"],
         "random_state": RANDOM_STATE,
-        "xgboost_parameters": XGB_PARAMS,
+        "xgboost_parameters": get_xgb_params(n_jobs),
         "library_versions": {
             "numpy": version("numpy"),
             "pandas": version("pandas"),
@@ -613,7 +667,11 @@ def save_artifacts(
             for split in ("train", "val", "test")
         },
         "references": {
-            "spam": "10.1109/TIFS.2010.2045842",
+            feature_extractor: (
+                "10.1109/TIFS.2010.2045842"
+                if feature_extractor == "spam"
+                else "10.1109/TIFS.2012.2190402"
+            ),
             "sealwatch": (
                 "https://github.com/uibk-uncover/sealwatch"
             ),
@@ -623,7 +681,7 @@ def save_artifacts(
         },
     }
 
-    config_path = model_dir / "spam_xgboost_config.json"
+    config_path = model_dir / f"{feature_extractor}_xgboost_config.json"
 
     with config_path.open("w", encoding="utf-8") as f:
         json.dump(
@@ -639,7 +697,7 @@ def save_artifacts(
     # --------------------------------------
 
     experiment_results = {
-        "model_name": MODEL_NAME,
+        "model_name": model_name,
         "training_time_sec": training_info[
             "training_time_sec"
         ],
@@ -737,7 +795,7 @@ def save_artifacts(
 def main():
     parser = argparse.ArgumentParser(
         description=(
-            "StegaDetect - Train SPAM-686 + XGBoost "
+            "StegaDetect - Train SPAM / Full SRM + XGBoost "
             "for image steganalysis."
         )
     )
@@ -746,7 +804,7 @@ def main():
         "--feature-dir",
         type=Path,
         default=DEFAULT_FEATURE_DIR,
-        help="Directory containing extracted SPAM features.",
+        help="Directory containing extracted image features.",
     )
 
     parser.add_argument(
@@ -769,15 +827,44 @@ def main():
         help="Allow overwriting existing experiment artifacts.",
     )
 
+    parser.add_argument(
+        "--feature-extractor",
+        choices=["spam", "srm"],
+        default="spam",
+    )
+
+    parser.add_argument(
+        "--n-jobs",
+        type=int,
+        default=None,
+        help="Number of CPU threads for XGBoost",
+    )
+
     args = parser.parse_args()
+
+    if args.n_jobs is not None and args.n_jobs < 1:
+        parser.error("--n-jobs must be positive")
+
+    spec = get_feature_spec(args.feature_extractor)
+    model_name = get_model_name(args.feature_extractor)
+
+    if args.feature_extractor == "srm":
+        if args.feature_dir == DEFAULT_FEATURE_DIR:
+            parser.error("Specify a separate SRM --feature-dir")
+
+        if args.model_dir == DEFAULT_MODEL_DIR:
+            parser.error("Specify a separate SRM --model-dir")
+
+        if args.result_dir == DEFAULT_RESULT_DIR:
+            parser.error("Specify a separate SRM --result-dir")
 
     # --------------------------------------
     # 7.1. Protect previous experiment results
     # --------------------------------------
 
     model_files = [
-        "spam_xgboost.json",
-        "spam_xgboost_config.json",
+        f"{args.feature_extractor}_xgboost.json",
+        f"{args.feature_extractor}_xgboost_config.json",
     ]
 
     result_files = [
@@ -824,8 +911,9 @@ def main():
     print("STEGADETECT - IMAGE MACHINE LEARNING")
     print("=" * 60)
 
-    print(f"Model: {MODEL_NAME}")
-    print(f"Feature dimension: {NUM_FEATURES}")
+    print(f"Model: {model_name}")
+    print(f"Feature dimension: {spec['dimension']}")
+    print(f"CPU threads: {get_xgb_params(args.n_jobs)['n_jobs']}")
     print(f"Random seed: {RANDOM_STATE}")
     print(f"XGBoost version: {version('xgboost')}")
     print(f"Sealwatch version: {version('sealwatch')}")
@@ -840,7 +928,8 @@ def main():
     print("\n[1/6] Loading training data...")
 
     X, y, metadata = load_training_data(
-        args.feature_dir
+        args.feature_dir,
+        feature_extractor=args.feature_extractor,
     )
 
     print(f"Feature matrix: {X.shape}")
@@ -866,7 +955,9 @@ def main():
     print("\n[3/6] Training model...")
 
     model, history, training_info = train_model(
-        datasets
+        datasets,
+        feature_extractor=args.feature_extractor,
+        n_jobs=args.n_jobs,
     )
 
     # --------------------------------------
@@ -896,6 +987,8 @@ def main():
         predictions,
         args.model_dir,
         args.result_dir,
+        feature_extractor=args.feature_extractor,
+        n_jobs=args.n_jobs,
     )
 
     # --------------------------------------
@@ -912,6 +1005,7 @@ def main():
         metrics,
         predictions,
         args.result_dir,
+        feature_extractor=args.feature_extractor,
     )
 
     total_time = time.perf_counter() - pipeline_start
@@ -920,7 +1014,7 @@ def main():
     print("TRAINING PIPELINE COMPLETED SUCCESSFULLY")
     print("=" * 60)
 
-    print(f"Model: {MODEL_NAME}")
+    print(f"Model: {model_name}")
     print(f"Test Accuracy: {metrics['accuracy']:.6f}")
     print(f"Test Precision: {metrics['precision']:.6f}")
     print(f"Test Recall: {metrics['recall']:.6f}")
