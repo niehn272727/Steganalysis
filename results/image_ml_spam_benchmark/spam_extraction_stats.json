@@ -1,0 +1,27 @@
+{
+    "feature_extractor": "SPAM-686",
+    "backend": "Sealwatch",
+    "sealwatch_version": "2026.6",
+    "threshold_T": 3,
+    "total_images": 600,
+    "cover_images": 200,
+    "stego_images": 400,
+    "unique_groups": 200,
+    "feature_dimension": 686,
+    "feature_matrix_shape": [
+        600,
+        686
+    ],
+    "feature_dtype": "float32",
+    "feature_storage_bytes": 1646400,
+    "total_extraction_time_sec": 0.4274587319996499,
+    "average_time_ms": 0.7103066300093511,
+    "std_time_ms": 0.22311314694609674,
+    "all_features_finite": true,
+    "group_leakage_detected": false,
+    "split_counts": {
+        "train": 423,
+        "val": 96,
+        "test": 81
+    }
+}
