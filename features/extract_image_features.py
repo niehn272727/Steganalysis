@@ -2,7 +2,7 @@
 """
 StegaDetect - Image ML Feature Extraction Pipeline
 
-Feature extractor: SPAM-686 (Sealwatch)
+Feature extractors: SPAM-686 and Full SRM (Sealwatch)
 Input: Image metadata CSV
 Output: Feature matrix, metadata and extraction statistics
 """
@@ -50,6 +50,49 @@ REQUIRED_COLUMNS = [
 ]
 
 VALID_SPLITS = {"train", "val", "test"}
+
+from features.srm import (
+    extract_srm_from_file,
+    NUM_FEATURES as SRM_NUM_FEATURES,
+    QS as SRM_QS,
+    DIRECTIONAL as SRM_DIRECTIONAL,
+)
+
+
+def get_feature_spec(feature_extractor="spam"):
+    if feature_extractor == "spam":
+        return {
+            "name": "SPAM-686",
+            "dimension": NUM_FEATURES,
+            "extract": extract_spam_from_file,
+            "parameters": {"threshold_T": 3},
+        }
+
+    if feature_extractor == "srm":
+        return {
+            "name": "Full SRM",
+            "dimension": SRM_NUM_FEATURES,
+            "extract": extract_srm_from_file,
+            "parameters": {
+                "qs": [list(q) for q in SRM_QS],
+                "directional": SRM_DIRECTIONAL,
+                "num_submodels": 106,
+            },
+        }
+
+    raise ValueError(
+        f"Unsupported feature extractor: {feature_extractor}"
+    )
+
+
+def get_output_names(feature_extractor="spam"):
+    get_feature_spec(feature_extractor)
+
+    return [
+        f"{feature_extractor}_features.npy",
+        f"{feature_extractor}_metadata.csv",
+        f"{feature_extractor}_extraction_stats.json",
+    ]
 
 
 # ==========================================
@@ -188,12 +231,16 @@ def resolve_image_path(relative_path):
 # 4. FEATURE EXTRACTION
 # ==========================================
 
-def extract_features(df):
+def extract_features(df, feature_extractor="spam"):
+
+    spec = get_feature_spec(feature_extractor)
+    dimension = spec["dimension"]
+    extractor = spec["extract"]
 
     total = len(df)
 
     matrix = np.empty(
-        (total, NUM_FEATURES),
+        (total, dimension),
         dtype=np.float32,
     )
 
@@ -211,7 +258,8 @@ def extract_features(df):
 
     print("\n--- FEATURE EXTRACTION ---")
     print("Total images:", total)
-    print("Feature dimension:", NUM_FEATURES)
+    print("Feature extractor:", spec["name"])
+    print("Feature dimension:", dimension)
 
     start_total = time.perf_counter()
 
@@ -222,11 +270,11 @@ def extract_features(df):
         start = time.perf_counter()
 
         try:
-            features = extract_spam_from_file(
+            features = extractor(
                 image_path
             )
 
-            if features.shape != (NUM_FEATURES,):
+            if features.shape != (dimension,):
                 raise ValueError(
                     f"Invalid shape: {features.shape}"
                 )
@@ -274,13 +322,16 @@ def build_statistics(
     matrix,
     extraction_times,
     total_time,
+    feature_extractor="spam",
 ):
 
+    spec = get_feature_spec(feature_extractor)
+
     stats = {
-        "feature_extractor": "SPAM-686",
+        "feature_extractor": spec["name"],
         "backend": "Sealwatch",
         "sealwatch_version": version("sealwatch"),
-        "threshold_T": 3,
+        **spec["parameters"],
         "total_images": int(len(df)),
         "cover_images": int(
             (df["label"] == 0).sum()
@@ -291,7 +342,7 @@ def build_statistics(
         "unique_groups": int(
             df["group_id"].nunique()
         ),
-        "feature_dimension": NUM_FEATURES,
+        "feature_dimension": spec["dimension"],
         "feature_matrix_shape": list(matrix.shape),
         "feature_dtype": str(matrix.dtype),
         "feature_storage_bytes": int(matrix.nbytes),
@@ -328,6 +379,7 @@ def save_outputs(
     df,
     matrix,
     stats,
+    feature_extractor="spam",
 ):
 
     output_dir = Path(output_dir)
@@ -338,15 +390,15 @@ def save_outputs(
     )
 
     features_path = (
-        output_dir / "spam_features.npy"
+        output_dir / f"{feature_extractor}_features.npy"
     )
 
     metadata_path = (
-        output_dir / "spam_metadata.csv"
+        output_dir / f"{feature_extractor}_metadata.csv"
     )
 
     stats_path = (
-        output_dir / "spam_extraction_stats.json"
+        output_dir / f"{feature_extractor}_extraction_stats.json"
     )
 
     np.save(features_path, matrix)
@@ -383,7 +435,7 @@ def save_outputs(
 def main():
 
     parser = argparse.ArgumentParser(
-        description="SPAM-686 feature extraction"
+        description="SPAM-686 / Full SRM feature extraction"
     )
 
     parser.add_argument(
@@ -404,21 +456,28 @@ def main():
         help="Allow replacing existing outputs",
     )
 
+    parser.add_argument(
+        "--feature-extractor",
+        choices=["spam", "srm"],
+        default="spam",
+        help="Select SPAM-686 or Full SRM",
+    )
+
     args = parser.parse_args()
+
+    spec = get_feature_spec(args.feature_extractor)
 
     print("=" * 50)
     print("STEGADETECT - IMAGE ML")
-    print("SPAM-686 FEATURE EXTRACTION PIPELINE")
+    print(f"{spec['name']} FEATURE EXTRACTION PIPELINE")
     print("=" * 50)
 
     print("Metadata:", args.metadata)
     print("Output:", args.output)
 
-    output_names = [
-        "spam_features.npy",
-        "spam_metadata.csv",
-        "spam_extraction_stats.json",
-    ]
+    output_names = get_output_names(
+        args.feature_extractor
+    )
 
     if not args.overwrite:
         for name in output_names:
@@ -441,7 +500,10 @@ def main():
     print(df["split"].value_counts().to_string())
 
     matrix, times, total_time = (
-        extract_features(df)
+        extract_features(
+            df,
+            feature_extractor=args.feature_extractor,
+        )
     )
 
     stats = build_statistics(
@@ -449,6 +511,7 @@ def main():
         matrix,
         times,
         total_time,
+        feature_extractor=args.feature_extractor,
     )
 
     save_outputs(
@@ -456,6 +519,7 @@ def main():
         df,
         matrix,
         stats,
+        feature_extractor=args.feature_extractor,
     )
 
     print("\n--- EXTRACTION SUMMARY ---")
