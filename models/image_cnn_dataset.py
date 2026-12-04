@@ -1,0 +1,229 @@
+"""Doc metadata/splits va tao Paired Dataset cho Yedroudj-Net.
+
+Nguyen tac bat buoc:
+1. Doc anh xam 1 kenh trong thang gia tri [0, 255] (KHONG chia 255.0, KHONG resize).
+2. Kiem tra chong Data Leakage bang evaluation.splits.check_no_leakage.
+3. Khi train, ghep cap (Cover, Stego) theo cover_id de moi batch luon co 50% Cover - 50% Stego.
+4. Khi danh gia (val/test), khong lap lai anh Cover.
+"""
+from __future__ import annotations
+
+import random
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
+
+import numpy as np
+import pandas as pd
+import torch
+from PIL import Image
+from torch.utils.data import Dataset
+
+from evaluation.splits import check_no_leakage
+
+VALID_EMBED_METHODS = ("WOW", "S-UNIWARD", "ALL")
+
+
+def normalize_embed_method(value: Any) -> str:
+    text = str(value or "").strip().upper().replace("_", "-")
+    if text in ("", "NONE", "NAN", "COVER"):
+        return "COVER"
+    if text in ("S-UNIWARD", "SUNIWARD", "S UNIWARD"):
+        return "S-UNIWARD"
+    return text
+
+
+def resolve_image_path(file_path: str, data_root: Optional[Union[str, Path]] = None) -> Path:
+    """Chuan hoa duong dan file anh de chay duoc tren ca Linux (Colab) va Windows."""
+    cleaned = str(file_path).strip().replace("\\", "/")
+    candidate = Path(cleaned)
+    if candidate.is_absolute() and candidate.exists():
+        return candidate
+    if data_root is not None:
+        rooted = Path(data_root) / candidate
+        if rooted.exists():
+            return rooted
+    if candidate.exists():
+        return candidate
+    return (Path(data_root) / candidate) if data_root is not None else candidate
+
+
+def load_grayscale_image_tensor(
+    file_path: Union[str, Path],
+    expected_size: Optional[Tuple[int, int]] = (256, 256),
+) -> torch.Tensor:
+    """Doc anh thanh tensor (1, H, W) dtype float32 giu nguyen thang [0, 255]."""
+    path = Path(file_path)
+    if not path.is_file():
+        raise FileNotFoundError(f"Khong tim thay file anh: {path}")
+
+    with Image.open(path) as img:
+        if img.mode != "L":
+            img = img.convert("L")
+        arr = np.asarray(img, dtype=np.float32)
+
+    if expected_size is not None and arr.shape != tuple(expected_size):
+        raise ValueError(f"Kich thuoc anh {path} la {arr.shape}, ky vong {expected_size} (khong resize).")
+
+    # Giu nguyen gia tri [0, 255] de khop nguong TLU(3.0) va TLU(2.0) trong Yedroudj-Net
+    return torch.from_numpy(np.ascontiguousarray(arr)).unsqueeze(0)
+
+
+def load_and_merge_metadata(
+    metadata_csv: Union[str, Path],
+    splits_csv: Union[str, Path],
+    embed_method: str = "ALL",
+    data_root: Optional[Union[str, Path]] = None,
+    verify_no_leakage: bool = True,
+) -> pd.DataFrame:
+    """Doc image_metadata.csv + splits.csv, kiem tra ro ri du lieu va loc thuat toan nhung."""
+    method_norm = normalize_embed_method(embed_method)
+    if method_norm not in VALID_EMBED_METHODS:
+        raise ValueError(f"embed_method phai thuoc {VALID_EMBED_METHODS}, nhan duoc '{embed_method}'.")
+
+    meta_df = pd.read_csv(metadata_csv, keep_default_na=False)
+    splits_df = pd.read_csv(splits_csv, keep_default_na=False)
+
+    if "modality" in meta_df.columns:
+        meta_df = meta_df[meta_df["modality"].str.lower() == "image"].copy()
+    if "modality" in splits_df.columns:
+        splits_df = splits_df[splits_df["modality"].str.lower() == "image"].copy()
+    if "split" in meta_df.columns:
+        meta_df = meta_df.drop(columns=["split"])
+
+    merged = meta_df.merge(splits_df[["sample_id", "split"]], on="sample_id", how="inner", validate="one_to_one")
+    if merged.empty:
+        raise ValueError("Khong ghep duoc metadata va splits (kiem tra cot sample_id).")
+
+    merged["split"] = merged["split"].astype(str).str.strip().str.lower()
+    merged["label"] = merged["label"].astype(int)
+    merged["embed_method_norm"] = merged["embed_method"].apply(normalize_embed_method)
+
+    # Neu dong Cover thieu cover_id thi dung group_id thay the
+    if "cover_id" not in merged.columns:
+        merged["cover_id"] = merged["group_id"].astype(str)
+    else:
+        empty_cid = merged["cover_id"].astype(str).str.strip() == ""
+        merged.loc[empty_cid, "cover_id"] = merged.loc[empty_cid, "group_id"]
+        merged["cover_id"] = merged["cover_id"].astype(str)
+
+    if verify_no_leakage and not check_no_leakage(merged, group_col="group_id"):
+        raise ValueError("Phat hien Data Leakage: mot group_id xuat hien o nhieu hon 1 split!")
+
+    if method_norm != "ALL":
+        merged = merged[(merged["label"] == 0) | (merged["embed_method_norm"] == method_norm)].copy()
+
+    merged["resolved_path"] = merged["file_path"].apply(lambda p: str(resolve_image_path(p, data_root)))
+    return merged.reset_index(drop=True)
+
+
+def select_group_subset(df: pd.DataFrame, max_groups: Optional[int], seed: int = 42) -> pd.DataFrame:
+    """Lay mau co dinh toi da max_groups anh goc (dung khi test 250 hoac 1.000 cap)."""
+    if max_groups is None:
+        return df.copy()
+    groups = sorted(df["group_id"].astype(str).unique().tolist())
+    if max_groups >= len(groups):
+        return df.copy()
+    chosen = set(random.Random(seed).sample(groups, int(max_groups)))
+    return df[df["group_id"].astype(str).isin(chosen)].copy().reset_index(drop=True)
+
+
+def _apply_same_d4_augment(img1: torch.Tensor, img2: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
+    """Xoay/lat ngau nhien khong noi suy, ap dung GIONG NHAU cho ca anh Cover va Stego."""
+    rot_k = random.randint(0, 3)
+    if rot_k:
+        img1 = torch.rot90(img1, k=rot_k, dims=(1, 2))
+        img2 = torch.rot90(img2, k=rot_k, dims=(1, 2))
+    if random.random() < 0.5:
+        img1 = torch.flip(img1, dims=(2,))
+        img2 = torch.flip(img2, dims=(2,))
+    return img1.contiguous(), img2.contiguous()
+
+
+class PairedImageStegoDataset(Dataset):
+    """Dataset cho luc Train: moi phan tu la 1 cap (Cover, Stego) co cung cover_id."""
+
+    def __init__(
+        self,
+        df: pd.DataFrame,
+        split: str = "train",
+        max_groups: Optional[int] = None,
+        augment: bool = True,
+        expected_size: Optional[Tuple[int, int]] = (256, 256),
+        seed: int = 42,
+    ) -> None:
+        super().__init__()
+        split_df = select_group_subset(df[df["split"] == split.lower()], max_groups=max_groups, seed=seed)
+        self.augment = bool(augment)
+        self.expected_size = expected_size
+        self.pairs: List[Dict[str, str]] = []
+
+        for cover_id, grp in split_df.groupby("cover_id", sort=True):
+            covers = grp[grp["label"] == 0]
+            stegos = grp[grp["label"] == 1]
+            if covers.empty or stegos.empty:
+                continue
+            cover_row = covers.iloc[0]
+            for _, stego_row in stegos.iterrows():
+                self.pairs.append({
+                    "cover_id": str(cover_id),
+                    "group_id": str(cover_row["group_id"]),
+                    "cover_path": str(cover_row["resolved_path"]),
+                    "stego_path": str(stego_row["resolved_path"]),
+                    "embed_method": str(stego_row["embed_method_norm"]),
+                })
+
+        if not self.pairs:
+            raise ValueError(f"Khong tao duoc cap Cover/Stego nao cho split='{split}'.")
+
+    def __len__(self) -> int:
+        return len(self.pairs)
+
+    def __getitem__(self, idx: int) -> Tuple[torch.Tensor, torch.Tensor]:
+        item = self.pairs[idx]
+        cover_t = load_grayscale_image_tensor(item["cover_path"], expected_size=self.expected_size)
+        stego_t = load_grayscale_image_tensor(item["stego_path"], expected_size=self.expected_size)
+        if self.augment:
+            cover_t, stego_t = _apply_same_d4_augment(cover_t, stego_t)
+        return cover_t, stego_t
+
+
+def paired_collate_fn(batch: Sequence[Tuple[torch.Tensor, torch.Tensor]]) -> Tuple[torch.Tensor, torch.Tensor]:
+    """Gop P cap thanh batch 2*P anh: [Cover_0, Stego_0, Cover_1, Stego_1, ...]."""
+    images: List[torch.Tensor] = []
+    labels: List[int] = []
+    for cover_t, stego_t in batch:
+        images.extend([cover_t, stego_t])
+        labels.extend([0, 1])
+    return torch.stack(images, dim=0), torch.tensor(labels, dtype=torch.long)
+
+
+class SingleImageStegoDataset(Dataset):
+    """Dataset cho luc Val/Test: moi anh danh gia dung 1 lan, khong lap Cover."""
+
+    def __init__(
+        self,
+        df: pd.DataFrame,
+        split: str = "val",
+        max_groups: Optional[int] = None,
+        expected_size: Optional[Tuple[int, int]] = (256, 256),
+        seed: int = 42,
+    ) -> None:
+        super().__init__()
+        self.df = select_group_subset(df[df["split"] == split.lower()], max_groups=max_groups, seed=seed)
+        if self.df.empty:
+            raise ValueError(f"Tap '{split}' bi rong.")
+        self.expected_size = expected_size
+
+    def __len__(self) -> int:
+        return len(self.df)
+
+    def __getitem__(self, idx: int) -> Tuple[torch.Tensor, int, Dict[str, Any]]:
+        row = self.df.iloc[idx]
+        tensor = load_grayscale_image_tensor(row["resolved_path"], expected_size=self.expected_size)
+        meta = {
+            "sample_id": str(row["sample_id"]),
+            "group_id": str(row["group_id"]),
+            "embed_method": str(row["embed_method_norm"]),
+            "file_path": str(row["file_path"]),
+        }
+        return tensor, int(row["label"]), meta
