@@ -38,7 +38,7 @@ flowchart TD
 |---|---|---|
 | SPAM-686 + XGBoost | Image | Integrated |
 | Full SRM + XGBoost | Image | Integrated |
-| Yedroudj-Net | Image | Pending checkpoint |
+| Yedroudj-Net | Image | Integrated |
 | Audio XGBoost Baseline | Audio | Integrated |
 | Audio XGBoost Extended | Audio | Benchmark only |
 
@@ -208,8 +208,27 @@ CNN yêu cầu hai file:
 Checkpoint và config phải thuộc cùng một lần
 huấn luyện và đến từ nguồn đáng tin cậy.
 
-CNN hiện đang chờ checkpoint để hoàn tất
-kiểm thử tích hợp.
+CNN đã được huấn luyện lại trên Kaggle GPU
+và tích hợp thành công trên Codespaces CPU.
+
+Checkpoint được xác minh SHA256 và kiểm tra
+tính nhất quán giữa hai môi trường.
+
+- Model: Yedroudj-Net (ALL).
+- Threshold: 0.3107031583786011.
+- Checkpoint inference: PASS.
+- Cross-environment consistency: 81/81 PASS.
+
+Checkpoint best_model.pth không được commit
+trực tiếp lên GitHub do quy định .gitignore.
+Thành viên cần nhận checkpoint từ nguồn
+chia sẻ đáng tin cậy của nhóm.
+
+Kết quả huấn luyện mới được lưu tại:
+
+    results/image_cnn/baseline_all_1000_tv5/
+
+Không ghi đè kết quả huấn luyện trước đó của TV3.
 
 Giao diện sẽ vô hiệu hóa mô hình khi thiếu
 các file cần thiết.
@@ -234,12 +253,20 @@ python -m pytest tests/test_system_integration.py -v
 |---|---|
 | Full Test Suite | 238/238 PASS |
 | System Integration | 23/23 PASS |
-| Manual Integration | 10/10 successful |
+| Manual Integration | 14/14 successful |
 | Exception Handling | 9/9 PASS |
-| Prediction Consistency | 6282/6282 PASS |
+| Prediction Consistency | 6363/6363 PASS |
 
-Các kết quả trên được ghi nhận trước khi
-hoàn thành tích hợp checkpoint CNN.
+Final Regression Test sau tích hợp CNN:
+
+- Full Test Suite: 238/238 PASS (42.88 giây).
+- System Integration: 23/23 PASS (11.98 giây).
+- CNN Integration: PASS.
+- Dependency Check: PASS.
+- Manual UI: 14/14 lượt xử lý thành công.
+
+Kiểm thử ngoại lệ 9/9 được thực hiện trước
+khi bổ sung checkpoint CNN.
 
 Consistency và Integration PASS không đồng
 nghĩa với Accuracy 100%.
@@ -293,6 +320,7 @@ trong module để tránh lấy nhầm kết quả.
 |---|---:|---:|---:|---:|
 | SPAM | 66.67% | 78.74% | 63.58% | 53.70% |
 | SRM | 74.07% | 83.72% | 74.35% | 61.11% |
+| Yedroudj-Net | 82.72% | 88.52% | 87.65% | 74.07% |
 
 ### Audio - Common Test Set
 
@@ -312,7 +340,14 @@ trong module để tránh lấy nhầm kết quả.
 - Các mô hình còn tỷ lệ cảnh báo nhầm cao.
 - Audio ROC-AUC gần mức phân loại ngẫu nhiên.
 - Không sử dụng Accuracy làm chỉ số duy nhất.
-- Kết quả CNN chưa được bổ sung.
+- Yedroudj-Net có ROC-AUC và Balanced Accuracy
+  cao nhất trên tập Test ảnh chung gồm 81 mẫu.
+- CNN phát hiện đúng 54/54 mẫu Stego nhưng
+  vẫn cảnh báo nhầm 14/27 mẫu Cover.
+- CNN có thời gian inference trung bình
+  184.41 ms trên Codespaces CPU.
+- Kết quả chỉ đại diện cho tập Test hiện tại,
+  không khẳng định khả năng tổng quát hóa.
 
 ## 16. Tài liệu dự án
 
@@ -324,11 +359,23 @@ trong module để tránh lấy nhầm kết quả.
 | [IMAGE_CNN](docs/IMAGE_CNN.md) | Image CNN |
 | [AUDIO_ML](docs/AUDIO_ML.md) | Audio ML |
 | [SYSTEM_INTEGRATION](docs/SYSTEM_INTEGRATION.md) | Quy trình tích hợp |
+| [INTEGRATION_NOTE](docs/INTEGRATION_NOTE.md) | Các bước nối và hướng dẫn bàn giao |
 | [Environment](docs/environment/) | Môi trường thực nghiệm |
 
 Báo cáo và biểu đồ:
 
     results/system_benchmark/report/
+
+Báo cáo tổng hợp mới nhất:
+
+    results/system_benchmark/report/20261208T061153020437Z/
+
+CNN benchmark run:
+
+    results/system_benchmark/cnn/20261208T060849601192Z/
+
+Báo cáo gồm 6 file dữ liệu và tài liệu,
+10 biểu đồ, 5 cấu hình thực nghiệm.
 
 ## 17. Nhánh làm việc
 
@@ -369,11 +416,11 @@ Không phát triển trực tiếp trên main.
 - [x] Preliminary Benchmark.
 - [x] Preliminary System Report.
 - [x] Integration Documentation Draft.
-- [ ] CNN Checkpoint Integration.
-- [ ] Final Benchmark.
-- [ ] Final Regression Test.
+- [x] CNN Checkpoint Integration (Codespaces).
+- [x] Final Benchmark.
+- [x] Final Regression Test.
 - [ ] Clean Environment Verification.
-- [ ] Final Documentation.
+- [x] Final Documentation.
 - [ ] Final Pull Request.
 
 ## 20. Hạn chế và hướng phát triển
@@ -383,7 +430,7 @@ minh họa phục vụ học tập.
 
 Các hướng cải thiện:
 
-- Hoàn thiện tích hợp CNN.
+- Hoàn thiện quy trình phân phối checkpoint CNN.
 - Mở rộng tập dữ liệu thực nghiệm.
 - Giảm tỷ lệ False Positive.
 - Cải thiện khả năng tổng quát hóa.

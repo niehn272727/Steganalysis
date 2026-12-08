@@ -1,0 +1,362 @@
+# STEGADETECT - INTEGRATION NOTE
+
+## 1. Thông tin chung
+
+- Thành viên: TV5 - Nhiên.
+- Vai trò: System Integration & Evaluation.
+- Branch: feature/system.
+- Integration branch: dev.
+- Ngày cập nhật: 08/12/2026.
+
+## 2. Kiểm tra mã nguồn
+
+Trước khi tích hợp, thực hiện:
+
+- Đồng bộ mã nguồn từ dev.
+- Kiểm tra module của TV1, TV2, TV3 và TV4.
+- Kiểm tra interface của từng mô hình.
+- Kiểm tra model, checkpoint và config.
+- Kiểm tra dependencies.
+- Chạy unit test.
+- Kiểm tra metadata và data splitting.
+
+## 3. Chuẩn hóa dữ liệu
+
+Image:
+- Grayscale 8-bit.
+- Kích thước 256x256.
+- PGM, PNG, BMP, TIFF.
+- Không resize sau khi nhúng.
+
+Audio:
+- WAV PCM 16-bit.
+- Mono, 16000 Hz.
+- Thời lượng 3 giây.
+
+Quy định chung:
+- Cover = 0.
+- Stego = 1.
+- Score trong khoảng [0, 1].
+- File tối đa 50 MiB.
+- Threshold được xác định trên Validation.
+- Không tối ưu threshold trên Test.
+- Split theo group_id, tỷ lệ mục tiêu 70/15/15.
+
+## 4. Chuẩn hóa interface
+
+Sử dụng evaluation/interface.py.
+
+Các mô hình trả về Prediction gồm:
+
+- label
+- score
+- model_name
+- elapsed_sec
+
+Quy tắc:
+
+    score >= threshold: Stego
+    score < threshold: Cover
+
+Score không mặc nhiên là xác suất đã hiệu chỉnh.
+
+## 5. Tích hợp các mô hình
+
+### 5.1. SPAM + XGBoost
+
+- Module: models/predict_image_ml.py.
+- Class: ImageMLDetector.
+- Model ID: spam.
+- Feature extractor: SPAM-686.
+- Model directory: models/image_ml_spam_benchmark/.
+- Threshold: 0.534911572933197.
+- n_jobs: 2.
+
+### 5.2. SRM + XGBoost
+
+- Module: models/predict_image_ml.py.
+- Class: ImageMLDetector.
+- Model ID: srm.
+- Feature extractor: Full SRM.
+- Model directory: models/image_ml_srm_pilot/.
+- Threshold: 0.47825324535369873.
+- n_jobs: 2.
+
+### 5.3. Yedroudj-Net
+
+- Module: models/predict_image_cnn.py.
+- Class: ImageCNNDetector.
+- Model ID: cnn.
+- Device: CPU.
+- Threshold: 0.3107031583786011.
+
+CNN được huấn luyện lại trên Kaggle GPU do
+checkpoint ban đầu chưa có trong Codespaces.
+
+Quy trình thực hiện:
+
+1. Chuẩn bị notebook Kaggle.
+2. Đồng bộ source code từ dev.
+3. Khôi phục dataset Zenodo.
+4. Kiểm tra dataset và SRM filters.
+5. Huấn luyện Yedroudj-Net với 1000 training groups.
+6. Sử dụng cấu hình ALL, 60 epochs, seed 42.
+7. Xuất checkpoint và kết quả thành ZIP.
+8. Tải ZIP về máy.
+9. Upload ZIP lên Codespaces.
+10. Xác minh SHA256 và kiểm tra ZIP.
+11. Giải nén checkpoint và config.
+12. Copy checkpoint vào models/image_cnn/.
+13. Kiểm tra load model trên CPU.
+14. Kiểm thử inference và giao diện.
+15. Benchmark trên 81 mẫu Test chung.
+16. Đối chiếu kết quả giữa GPU và CPU.
+
+Kết quả huấn luyện mới:
+
+    results/image_cnn/baseline_all_1000_tv5/
+
+Không ghi đè kết quả cũ của TV3.
+
+### 5.4. Audio XGBoost
+
+- Module: inference/audio_detector.py.
+- Class: AudioDetector.
+- Model ID: audio.
+- Model: models/audio_xgboost.json.
+- Config: models/audio_config.json.
+- Threshold: 0.32919636368751526.
+
+Audio Baseline được sử dụng trên giao diện.
+
+Audio Extended chỉ được sử dụng để benchmark
+và so sánh thực nghiệm.
+
+## 6. Xây dựng Inference Engine
+
+Module: inference/engine.py.
+
+Các chức năng:
+
+- MODEL_REGISTRY: quản lý danh sách mô hình.
+- missing_files(): kiểm tra file cần thiết.
+- list_models(): cung cấp trạng thái mô hình.
+- get_detector(): khởi tạo và cache detector.
+- predict_file(): kiểm tra và dự đoán.
+- get_threshold(): lấy threshold.
+
+Backend không cần trực tiếp xử lý riêng
+từng loại mô hình.
+
+## 7. Kết nối Backend
+
+Module: app.py.
+
+Quy trình xử lý:
+
+1. Nhận file và model_id.
+2. Kiểm tra model được lựa chọn.
+3. Kiểm tra file mô hình.
+4. Kiểm tra định dạng file upload.
+5. Chuẩn hóa tên file.
+6. Lưu file vào thư mục tạm.
+7. Gọi Inference Engine.
+8. Nhận Prediction và threshold.
+9. Trả kết quả về giao diện.
+10. Dọn file tạm.
+
+## 8. Xây dựng Frontend
+
+Các file:
+
+- templates/index.html
+- static/css/style.css
+- static/js/app.js
+
+Chức năng:
+
+- Upload ảnh hoặc âm thanh.
+- Lựa chọn mô hình.
+- Hiển thị trạng thái mô hình.
+- Kiểm tra file phía client.
+- Hiển thị trạng thái đang phân tích.
+- Hiển thị Cover hoặc Stego.
+- Hiển thị score, threshold và latency.
+- Hiển thị thông báo lỗi.
+
+## 9. Luồng xử lý tổng thể
+
+    User
+      -> Frontend
+      -> Flask Backend
+      -> Inference Engine
+      -> Input Validation
+      -> Selected Detector
+      -> Prediction
+      -> Flask Backend
+      -> Frontend
+      -> Result
+
+## 10. Kết quả kiểm thử
+
+| Hạng mục | Kết quả |
+|---|---|
+| Model Integration | 4/4 |
+| Full Regression Test | 238/238 PASS |
+| System Integration Test | 23/23 PASS |
+| Manual UI Testing | 14/14 PASS |
+| Exception Testing | 9/9 PASS |
+| Prediction Consistency | 6363/6363 PASS |
+| CNN GPU/CPU Consistency | 81/81 PASS |
+| Dependency Check | PASS |
+
+Exception Testing được thực hiện trước khi
+bổ sung checkpoint CNN.
+
+Manual UI Testing xác nhận chức năng xử lý,
+không đồng nghĩa với Accuracy 100%.
+
+## 11. Benchmark
+
+Image Common Test Set: 81 mẫu.
+
+| Model | Accuracy | F1 | ROC-AUC | Balanced Accuracy |
+|---|---:|---:|---:|---:|
+| SPAM | 66.67% | 78.74% | 63.58% | 53.70% |
+| SRM | 74.07% | 83.72% | 74.35% | 61.11% |
+| CNN | 82.72% | 88.52% | 87.65% | 74.07% |
+
+Audio Common Test Set: 3060 mẫu.
+
+| Model | Accuracy | F1 | ROC-AUC | Balanced Accuracy |
+|---|---:|---:|---:|---:|
+| Baseline | 74.41% | 85.04% | 51.36% | 51.83% |
+| Extended | 72.12% | 83.44% | 51.14% | 50.61% |
+
+Tổng cộng 6363 lượt dự đoán benchmark.
+
+CNN có kết quả tốt nhất trên tập ảnh chung,
+nhưng vẫn có tỷ lệ cảnh báo nhầm cao.
+
+Audio ROC-AUC gần mức phân loại ngẫu nhiên.
+
+Không so sánh trực tiếp Image và Audio như
+hai mô hình trên cùng một tập dữ liệu.
+
+## 12. Minh chứng thực nghiệm
+
+CNN training results:
+
+    results/image_cnn/baseline_all_1000_tv5/
+
+CNN system benchmark:
+
+    results/system_benchmark/cnn/20261208T060849601192Z/
+
+Final system report:
+
+    results/system_benchmark/report/20261208T061153020437Z/
+
+Báo cáo gồm 6 file dữ liệu và tài liệu,
+10 biểu đồ trong thư mục figures/.
+
+## 13. Hướng dẫn chuẩn bị checkpoint CNN
+
+Nhận file CNN_baseline_all_1000.zip từ TV5
+qua nguồn chia sẻ đáng tin cậy của nhóm.
+
+SHA256 của ZIP:
+
+    341431e22f575413e67c50da092eaa3fd2b1022680a58beaafcfcc88b12f28a2
+
+Kiểm tra SHA256 trước khi giải nén.
+
+Hai file cần thiết:
+
+    models/image_cnn/best_model.pth
+    models/image_cnn/yedroudj_config.json
+
+Lấy hai file từ thư mục trong ZIP:
+
+    checkpoints/baseline_all_1000/
+
+Checkpoint và config phải thuộc cùng một
+lần huấn luyện.
+
+Không ghi đè checkpoint khác khi chưa
+kiểm tra nguồn gốc và phiên bản.
+
+Checkpoint .pth không được commit trực tiếp
+do quy định .gitignore.
+
+Sau khi chuẩn bị checkpoint, kiểm tra:
+
+    python -c "from inference.engine import get_detector; print(get_detector('cnn').name)"
+
+Nếu thiếu checkpoint, giao diện sẽ vô hiệu hóa CNN.
+
+## 14. Hướng dẫn chạy hệ thống
+
+Sau khi Pull Request được merge vào dev:
+
+    git checkout dev
+    git pull origin dev
+
+Chuẩn bị môi trường Python tương thích:
+
+    python -m pip install -r requirements-system.txt
+    python -m pip check
+
+Việc cài đặt trên môi trường sạch chưa
+được kiểm chứng.
+
+Chuẩn bị checkpoint theo mục 13.
+
+Chuẩn bị dataset theo docs/DATA_GUIDE.md
+nếu cần chạy benchmark.
+
+Kiểm tra mô hình:
+
+    python -c "from inference.engine import list_models; print(list_models())"
+
+Chạy ứng dụng:
+
+    python app.py
+
+Truy cập:
+
+    http://127.0.0.1:5000
+
+Trong Codespaces, mở Ports và forwarded port 5000.
+Giữ port ở chế độ Private khi phát triển.
+
+Kiểm thử:
+
+    python -m pytest tests/test_system_integration.py -v
+    python -m pytest -q
+
+## 15. Hạn chế và hướng phát triển
+
+- Chưa kiểm chứng cài đặt trên môi trường sạch.
+- Checkpoint CNN cần được chia sẻ riêng.
+- Tập benchmark ảnh chung còn nhỏ.
+- Tỷ lệ False Positive còn cao.
+- Audio ROC-AUC còn thấp.
+- Thời gian inference phụ thuộc phần cứng.
+- Chưa xác định đầy đủ nguyên nhân biến động
+  latency của SPAM.
+- Chưa triển khai production server.
+- Cần đánh giá khả năng tổng quát hóa.
+
+## 16. Trạng thái bàn giao
+
+- Kiểm tra code: Completed.
+- Tích hợp model: Completed on Codespaces.
+- Backend: Completed.
+- Frontend: Completed.
+- Benchmark: Completed.
+- Final Regression Test: PASS.
+- Integration Note: Completed.
+- Checkpoint distribution: Pending.
+- Clean environment verification: Pending.
+- Final Pull Request: Pending.
