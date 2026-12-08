@@ -1,0 +1,2 @@
+accuracy,precision,recall,f1,roc_auc,tn,fp,fn,tp,threshold,samples,specificity,balanced_accuracy,fpr,fnr,detection_error,mean_inference_ms,median_inference_ms,p95_inference_ms,model_id,model_name,modality,total_time_sec,benchmark_utc
+0.7407407407407407,0.72,1.0,0.8372093023255814,0.7434842249657064,6,21,0,54,0.47825324535369873,81,0.2222222222222222,0.6111111111111112,0.7777777777777778,0.0,0.3888888888888889,67.0490900370281,58.296391000112635,105.93450700002904,srm,Full SRM + XGBoost,image,5.467051629000025,2026-12-08T03:43:34.319333+00:00

@@ -1,0 +1,2 @@
+file,modality,label,group_id,source,embed_method,payload,split
+raw/image_ml_sample/camera.png,image,0,sample_001,scikit-image,,,train

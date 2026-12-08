@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>StegaDetect | Steganalysis System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="brand">
+            <div class="logo">SD</div>
+            <div>
+                <h1>StegaDetect</h1>
+                <p>Multimedia Steganalysis System</p>
+            </div>
+        </div>
+
+        <span class="system-status">System Online</span>
+    </header>
+
+    <main class="container">
+
+        <section class="intro">
+            <span class="eyebrow">STEGANALYSIS RESEARCH PROJECT</span>
+
+            <h2>Phát hiện thông tin ẩn</h2>
+
+            <p>
+                Hệ thống phát hiện dữ liệu ẩn trong hình ảnh
+                và âm thanh bằng Machine Learning
+                và Deep Learning.
+            </p>
+        </section>
+
+        <section class="stats">
+
+            <div class="stat-card">
+                <p>Mô hình khả dụng</p>
+                <h2>
+                    {{ models | selectattr('available') | list | length }}
+                    / {{ models | length }}
+                </h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Dữ liệu hỗ trợ</p>
+                <h2>Image & Audio</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Phân loại</p>
+                <h2>Cover / Stego</h2>
+            </div>
+
+        </section>
+
+        <div class="workspace">
+
+            <section class="panel">
+
+                <h2>01. Phân tích dữ liệu</h2>
+
+                <form method="POST"
+                      enctype="multipart/form-data"
+                      id="analysis-form">
+
+                    <label class="upload-area" for="file">
+
+                        <span class="upload-icon">↑</span>
+
+                        <strong>Chọn file cần phân tích</strong>
+
+                        <span>PGM, PNG, BMP, TIFF, WAV</span>
+
+                        <small>Tối đa 50 MB</small>
+
+                        <input type="file"
+                               id="file"
+                               name="file"
+                               accept=".pgm,.png,.bmp,.tif,.tiff,.wav"
+                               required>
+
+                        <span id="file-name">
+                            Chưa chọn file
+                        </span>
+
+                    </label>
+
+                    <label for="model">
+                        Mô hình phát hiện
+                    </label>
+
+                    <select name="model" id="model" required>
+
+                        {% for model in models %}
+
+                        <option value="{{ model.id }}"
+                                data-modality="{{ model.modality }}"
+                                {% if model.id == selected_model %}selected{% endif %}
+                                {% if not model.available %}disabled{% endif %}>
+
+                            {{ model.name }}
+
+                            {% if not model.available %}
+                                - Chưa sẵn sàng
+                            {% endif %}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    <div class="input-guide" id="input-guide">
+                        Ảnh grayscale 8-bit, kích thước 256 × 256.
+                    </div>
+
+                    <button type="submit" id="analyze-button">
+                        Phân tích dữ liệu
+                    </button>
+
+                </form>
+
+            </section>
+
+            <section class="panel">
+
+                <h2>02. Kết quả phân tích</h2>
+
+                {% if result %}
+
+                    {% if result.error %}
+
+                        <div class="error-message">
+                            <strong>Phân tích không thành công</strong>
+                            <p>{{ result.error }}</p>
+                        </div>
+
+                    {% else %}
+
+                        <div class="prediction
+                            {{ 'stego' if result.label == 1 else 'cover' }}">
+
+                            <p>Kết quả dự đoán</p>
+
+                            <h2>{{ result.prediction | upper }}</h2>
+
+                            <span>
+                                {% if result.label == 1 %}
+                                    Phát hiện dấu hiệu dữ liệu ẩn
+                                {% else %}
+                                    Không phát hiện dấu hiệu dữ liệu ẩn
+                                {% endif %}
+                            </span>
+
+                        </div>
+
+                        <div class="score-header">
+                            <span>Stego Score</span>
+                            <strong>
+                                {{ "%.2f" | format(result.score * 100) }}%
+                            </strong>
+                        </div>
+
+                        <div class="score-track">
+                            <div class="score-fill"
+                                 style="width: {{ result.score * 100 }}%">
+                            </div>
+                        </div>
+
+                        <div class="result-details">
+
+                            <div>
+                                <span>Tên file</span>
+                                <strong>{{ result.filename }}</strong>
+                            </div>
+
+                            <div>
+                                <span>Loại dữ liệu</span>
+                                <strong>{{ result.modality | upper }}</strong>
+                            </div>
+
+                            <div>
+                                <span>Mô hình</span>
+                                <strong>{{ result.model_name }}</strong>
+                            </div>
+
+                            <div>
+                                <span>Threshold</span>
+                                <strong>
+                                    {{ "%.4f" | format(result.threshold) }}
+                                </strong>
+                            </div>
+
+                            <div>
+                                <span>Thời gian inference</span>
+                                <strong>
+                                    {% if result.elapsed_sec is not none %}
+                                        {{ "%.4f" | format(result.elapsed_sec) }} s
+                                    {% else %}
+                                        N/A
+                                    {% endif %}
+                                </strong>
+                            </div>
+
+                        </div>
+
+                        <p class="disclaimer">
+                            Kết quả là dự đoán của mô hình,
+                            không phải bằng chứng tuyệt đối
+                            về sự tồn tại của thông tin ẩn.
+                        </p>
+
+                    {% endif %}
+
+                {% else %}
+
+                    <div class="empty-state">
+                        <span class="empty-icon">◎</span>
+                        <h3>Chưa có kết quả</h3>
+                        <p>
+                            Tải file lên và chọn mô hình
+                            để bắt đầu phân tích.
+                        </p>
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+        </div>
+
+        <section class="panel model-panel">
+
+            <h2>03. Trạng thái mô hình</h2>
+
+            <div class="model-grid">
+
+                {% for model in models %}
+
+                <div class="model-card">
+
+                    <span class="modality">
+                        {{ model.modality | upper }}
+                    </span>
+
+                    <h3>{{ model.name }}</h3>
+
+                    {% if model.available %}
+
+                        <span class="status ready">
+                            ● Ready
+                        </span>
+
+                    {% else %}
+
+                        <span class="status pending">
+                            ● Pending
+                        </span>
+
+                        <small>Thiếu file mô hình hoặc config</small>
+
+                    {% endif %}
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>04. Quy trình xử lý</h2>
+
+            <div class="pipeline">
+
+                <div>Upload</div>
+                <span>→</span>
+
+                <div>Validation</div>
+                <span>→</span>
+
+                <div>Inference Engine</div>
+                <span>→</span>
+
+                <div>Detection Model</div>
+                <span>→</span>
+
+                <div>Result</div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        StegaDetect © 2026 |
+        Multimedia Steganalysis Research Project
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}">
+    </script>
+
+</body>
+</html>

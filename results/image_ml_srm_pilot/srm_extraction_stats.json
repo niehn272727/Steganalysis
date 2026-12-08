@@ -1,0 +1,54 @@
+{
+    "feature_extractor": "Full SRM",
+    "backend": "Sealwatch",
+    "sealwatch_version": "2026.6",
+    "qs": [
+        [
+            1,
+            2
+        ],
+        [
+            1,
+            1.5,
+            2
+        ],
+        [
+            1,
+            1.5,
+            2
+        ],
+        [
+            1,
+            1.5,
+            2
+        ],
+        [
+            1,
+            1.5,
+            2
+        ]
+    ],
+    "directional": true,
+    "num_submodels": 106,
+    "total_images": 600,
+    "cover_images": 200,
+    "stego_images": 400,
+    "unique_groups": 200,
+    "feature_dimension": 34671,
+    "feature_matrix_shape": [
+        600,
+        34671
+    ],
+    "feature_dtype": "float32",
+    "feature_storage_bytes": 83210400,
+    "total_extraction_time_sec": 39.04373007100003,
+    "average_time_ms": 65.06772706333359,
+    "std_time_ms": 18.60906206749287,
+    "all_features_finite": true,
+    "group_leakage_detected": false,
+    "split_counts": {
+        "train": 423,
+        "val": 96,
+        "test": 81
+    }
+}
