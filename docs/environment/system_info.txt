@@ -1,0 +1,27 @@
+StegaDetect - System Integration Environment
+
+Python: 3.14.2 (main, Oct 28 2026, 19:03:49) [GCC 13.3.0]
+OS: Linux
+Architecture: x86_64
+PyTorch: 2.15.0+cu132
+CUDA available: False
+
+Automated tests: 238/238 PASSED
+Test duration: 23.36 seconds
+Manual upload tests: 10/10 PASSED
+Exception tests: 9/9 PASSED
+
+Verified models: SPAM, SRM, Audio XGBoost
+CNN checkpoint inference: Pending
+Dependency conflicts: None detected
+Clean environment installation: Not yet verified
+=== Storage Audit ===
+Disk usage before cleanup: 88%
+Available storage before cleanup: 3.7 GB
+Disk usage after cleanup: 77%
+Available storage after cleanup: 7.1 GB
+Pip cache removed: 3678.8 MB
+Pip cache remaining: 0 bytes
+Dependency check: PASS
+Clean environment installation: DEFERRED
+Reason: Preserve storage for CNN integration and benchmark.

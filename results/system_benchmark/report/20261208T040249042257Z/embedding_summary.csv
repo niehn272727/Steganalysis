@@ -1,0 +1,7 @@
+model_id,model_name,embed_method,label,samples,correct,rate,metric
+spam,SPAM-686 + XGBoost,S-UNIWARD,1,27,25,0.9259259259259259,recall
+spam,SPAM-686 + XGBoost,WOW,1,27,25,0.9259259259259259,recall
+spam,SPAM-686 + XGBoost,none,0,27,4,0.14814814814814814,specificity
+srm,SRM + XGBoost,S-UNIWARD,1,27,27,1.0,recall
+srm,SRM + XGBoost,WOW,1,27,27,1.0,recall
+srm,SRM + XGBoost,none,0,27,6,0.2222222222222222,specificity
