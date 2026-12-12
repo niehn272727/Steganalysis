@@ -1209,3 +1209,25 @@ select {
 .optimization-selected small {
     font-size: 10px;
 }
+
+/* External Evaluation Dashboard */
+
+.external-figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.external-figures img {
+    height: 260px;
+    object-fit: contain;
+}
+
+@media (max-width: 650px) {
+    .external-figures {
+        grid-template-columns: 1fr;
+    }
+
+    .external-figures img {
+        height: auto;
+        max-height: 260px;
+    }
+}

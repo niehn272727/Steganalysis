@@ -7,6 +7,11 @@ from tempfile import TemporaryDirectory
 from flask import Flask, render_template, request, send_from_directory, abort
 from werkzeug.utils import secure_filename
 
+from inference.external_view import (
+    load_external,
+    EXTERNAL_FIGURE_DIR,
+    EXTERNAL_FIGURES,
+)
 from inference.preview import build_preview
 from inference.optimization_view import (
     load_optimization,
@@ -80,6 +85,30 @@ def optimization_figure(filename):
 
     return send_from_directory(
         OPTIMIZATION_DIR,
+        filename
+    )
+
+
+@app.context_processor
+def external_context():
+    try:
+        return {"external": load_external()}
+    except Exception:
+        app.logger.exception("External evaluation loading failed")
+        return {"external": None}
+
+
+@app.route("/external/figures/<filename>")
+def external_figure(filename):
+    allowed = {
+        name for name, title in EXTERNAL_FIGURES
+    }
+
+    if filename not in allowed:
+        abort(404)
+
+    return send_from_directory(
+        EXTERNAL_FIGURE_DIR,
         filename
     )
 
