@@ -536,4 +536,3 @@ CNN va Audio cai tien se duoc tich hop khi san sang.
 ### 19.4. Tai tao bieu do
 
     python -m benchmarks.deployment_figures
-
