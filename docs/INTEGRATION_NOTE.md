@@ -458,3 +458,47 @@ của mô hình trên nhãn thực tế.
 - CNN và Audio vẫn sử dụng cấu hình Baseline V2.
 - Không diễn giải Stego Score là tỷ lệ dữ liệu ẩn.
 - Cần kiểm tra khả năng tái lập trên môi trường mới.
+
+## 18. Kiem tra kha nang tai trien khai System V3
+
+### 18.1. Phan phoi model
+
+- Commit checkpoint CNN: af62b4e.
+- Checkpoint size: 1796533 bytes.
+- Model artifacts: 12/12 available.
+- Model Registry: 6/6 available.
+- CNN SHA256 verification: PASS.
+
+### 18.2. Clean Clone Verification
+
+Clone branch feature/system-v3 sang thu muc doc lap:
+
+    /workspaces/Steganalysis-clean-test
+
+Ket qua:
+
+- Model Loading: 6/6 PASS.
+- Full Test Suite: 288/288 PASS.
+- Runtime: 27.57 seconds.
+- Dependency Check: PASS.
+- Flask Homepage: HTTP 200.
+- Baseline V2 Dashboard: PASS.
+- Optimization V3 Dashboard: PASS.
+
+### 18.3. Dependency Resolution
+
+Kiem tra bang lenh:
+
+    python -m pip install --dry-run --ignore-installed -r requirements-system.txt
+
+Ket qua: PASS.
+
+Qua trinh phan giai dependencies thanh cong.
+Chua cai dat lai toan bo thu vien do gioi han dung luong.
+
+### 18.4. Gioi han
+
+Clean Clone su dung moi truong Python 3.14.2 hien co.
+Chua xac minh fresh installation tren moi truong doc lap.
+Khong dong nhat ket qua kiem thu voi Accuracy cua model.
+CNN va Audio cai tien se duoc tich hop khi san sang.
