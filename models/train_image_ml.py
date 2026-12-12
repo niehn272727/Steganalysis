@@ -211,10 +211,89 @@ def prepare_splits(X, y, metadata):
 # 3. MODEL TRAINING
 # ==========================================
 
+
+def balance_training_data(datasets, balance_mode="baseline"):
+    """Apply balancing to Train only."""
+    if balance_mode != "balanced":
+        return datasets
+
+    train = datasets["train"]
+    metadata = train["metadata"]
+    y = train["y"]
+
+    rng = np.random.default_rng(RANDOM_STATE)
+    cover_idx = np.flatnonzero(y == 0)
+
+    groups = metadata.iloc[cover_idx]["group_id"].tolist()
+    if len(set(groups)) != len(groups):
+        raise ValueError("Expected one Cover per training group.")
+
+    rng.shuffle(groups)
+    methods = ("WOW", "S-UNIWARD")
+    selected = []
+
+    for i, group in enumerate(groups):
+        method = methods[i % 2]
+        mask = (
+            metadata["group_id"].eq(group)
+            & metadata["embed_method"].eq(method)
+            & metadata["label"].eq(1)
+        )
+        candidates = np.flatnonzero(mask.to_numpy())
+
+        if len(candidates) != 1:
+            raise ValueError(
+                f"Expected one {method} sample in group {group}"
+            )
+
+        selected.append(int(candidates[0]))
+
+    indices = np.sort(
+        np.concatenate([cover_idx, selected])
+    )
+
+    result = dict(datasets)
+    result["train"] = {
+        "X": train["X"][indices],
+        "y": y[indices],
+        "metadata": metadata.iloc[indices].reset_index(drop=True),
+    }
+
+    print("Balanced training dataset:")
+    print(result["train"]["metadata"]["label"].value_counts())
+    return result
+
+
+def select_experiment_threshold(y_val, scores, metric="f1"):
+    """Select threshold using validation data only."""
+    if metric == "f1":
+        return choose_threshold_on_validation(y_val, scores)
+
+    from sklearn.metrics import roc_curve
+
+    fpr, tpr, thresholds = roc_curve(
+        y_val, scores, drop_intermediate=False
+    )
+
+    valid = np.isfinite(thresholds)
+    thresholds = thresholds[valid]
+    balanced = (tpr[valid] + 1.0 - fpr[valid]) / 2.0
+
+    best = np.flatnonzero(
+        np.isclose(balanced, balanced.max(), rtol=0, atol=1e-12)
+    )
+
+    # Break ties by choosing the threshold nearest 0.5.
+    idx = best[np.argmin(np.abs(thresholds[best] - 0.5))]
+    return float(thresholds[idx])
+
+
 def train_model(
     datasets,
     feature_extractor="spam",
     n_jobs=None,
+    balance_mode="baseline",
+    threshold_metric="f1",
 ):
     """Train XGBoost with validation-based early stopping."""
 
@@ -232,6 +311,21 @@ def train_model(
         else build_model(n_jobs=n_jobs)
     )
 
+    n_cover = int(np.sum(y_train == 0))
+    n_stego = int(np.sum(y_train == 1))
+
+    scale_pos_weight = (
+        n_cover / n_stego
+        if balance_mode == "weighted"
+        else 1.0
+    )
+
+    if balance_mode == "weighted":
+        model.set_params(scale_pos_weight=scale_pos_weight)
+
+    print(f"Balance mode: {balance_mode}")
+    print(f"Scale positive weight: {scale_pos_weight:.6f}")
+    print(f"Threshold metric: {threshold_metric}")
     print("\nTraining XGBoost classifier...")
     print(f"Model: {model_name}")
 
@@ -252,9 +346,10 @@ def train_model(
     # Select the classification threshold on validation only.
     val_scores = model.predict_proba(X_val)[:, 1]
 
-    threshold = choose_threshold_on_validation(
+    threshold = select_experiment_threshold(
         y_val,
         val_scores,
+        metric=threshold_metric,
     )
 
     val_metrics = evaluate_binary(
@@ -271,6 +366,11 @@ def train_model(
         "best_score": float(model.best_score),
         "threshold": float(threshold),
         "validation_metrics": val_metrics,
+        "balance_mode": balance_mode,
+        "threshold_metric": threshold_metric,
+        "scale_pos_weight": float(scale_pos_weight),
+        "train_cover": n_cover,
+        "train_stego": n_stego,
     }
 
     print("\nTraining completed.")
@@ -650,10 +750,25 @@ def save_artifacts(
         ),
         "label_mapping": LABEL_MAPPING,
         "classification_threshold": training_info["threshold"],
-        "threshold_selection": "maximum validation F1",
+        "threshold_selection": (
+            "maximum validation F1"
+            if training_info.get("threshold_metric", "f1") == "f1"
+            else "maximum validation balanced accuracy"
+        ),
+        "balance_mode": training_info.get("balance_mode", "baseline"),
+        "scale_pos_weight": training_info.get("scale_pos_weight", 1.0),
+        "train_class_counts": {
+            "cover": int(np.sum(datasets["train"]["y"] == 0)),
+            "stego": int(np.sum(datasets["train"]["y"] == 1)),
+        },
         "best_iteration": training_info["best_iteration"],
         "random_state": RANDOM_STATE,
-        "xgboost_parameters": get_xgb_params(n_jobs),
+        "xgboost_parameters": {
+            **get_xgb_params(n_jobs),
+            "scale_pos_weight": training_info.get(
+                "scale_pos_weight", 1.0
+            ),
+        },
         "library_versions": {
             "numpy": version("numpy"),
             "pandas": version("pandas"),
@@ -711,6 +826,9 @@ def save_artifacts(
             "validation_metrics"
         ],
         "test_metrics": metrics,
+        "balance_mode": training_info.get("balance_mode", "baseline"),
+        "threshold_metric": training_info.get("threshold_metric", "f1"),
+        "scale_pos_weight": training_info.get("scale_pos_weight", 1.0),
     }
 
     metrics_path = result_dir / "metrics.json"
@@ -840,6 +958,18 @@ def main():
         help="Number of CPU threads for XGBoost",
     )
 
+    parser.add_argument(
+        "--balance-mode",
+        choices=["baseline", "balanced", "weighted"],
+        default="baseline",
+    )
+
+    parser.add_argument(
+        "--threshold-metric",
+        choices=["f1", "balanced_accuracy"],
+        default="f1",
+    )
+
     args = parser.parse_args()
 
     if args.n_jobs is not None and args.n_jobs < 1:
@@ -954,10 +1084,17 @@ def main():
 
     print("\n[3/6] Training model...")
 
+    datasets = balance_training_data(
+        datasets,
+        balance_mode=args.balance_mode,
+    )
+
     model, history, training_info = train_model(
         datasets,
         feature_extractor=args.feature_extractor,
         n_jobs=args.n_jobs,
+        balance_mode=args.balance_mode,
+        threshold_metric=args.threshold_metric,
     )
 
     # --------------------------------------
