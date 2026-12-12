@@ -21,3 +21,6 @@ results/image_ml_smoke/
 
 # System integration local test samples
 data/demo_samples/
+
+# External evaluation local datasets
+data/external/

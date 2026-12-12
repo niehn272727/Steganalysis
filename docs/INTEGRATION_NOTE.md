@@ -536,3 +536,42 @@ CNN va Audio cai tien se duoc tich hop khi san sang.
 ### 19.4. Tai tao bieu do
 
     python -m benchmarks.deployment_figures
+
+## 20. External Audio Evaluation - Cover Pilot
+
+### 20.1. Dataset
+- Source: LibriSpeech test-clean.
+- Total source files: 2620 FLAC.
+- External speakers: 40.
+- Overlapping speakers with dev-clean: 0.
+- Available 3-second segments: 5135.
+- Selected Cover samples: 50.
+- Random seed: 42.
+- Input: WAV PCM 16-bit, mono, 16 kHz, 3 seconds.
+
+### 20.2. Evaluation protocol
+- Model: Audio XGBoost baseline.
+- Original threshold: 0.32919636368751526.
+- No retraining or threshold adjustment.
+- Input validation: 50/50 PASS.
+- Prediction consistency: 50/50 PASS.
+
+### 20.3. Results
+- True Negative: 4.
+- False Positive: 46.
+- Specificity: 8%.
+- False Positive Rate: 92%.
+- Internal V2 FPR: 93.33%.
+
+### 20.4. Limitations
+- High false positive rate persists on external Cover samples.
+- Speaker independence has been verified.
+- Both datasets belong to LibriSpeech.
+- External Stego samples are pending.
+- Binary classification evaluation is incomplete.
+- Accuracy, Recall, F1 and ROC-AUC for the full
+  external dataset have not been established.
+
+### 20.5. Evidence
+- results/external_benchmark/audio_cover/metrics.csv
+- results/external_benchmark/audio_cover/predictions.csv

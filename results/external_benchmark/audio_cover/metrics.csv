@@ -1,0 +1,2 @@
+model_id,source,samples,speakers,threshold,tn,fp,specificity,fpr
+audio,LibriSpeech-test-clean,50,40,0.32919636368751526,4,46,0.08,0.92
