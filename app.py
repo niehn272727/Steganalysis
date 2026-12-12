@@ -4,8 +4,13 @@ import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, send_from_directory, abort
 from werkzeug.utils import secure_filename
+
+from inference.preview import build_preview
+from inference.benchmark_view import (
+    load_benchmark, REPORT_DIR, FIGURES
+)
 
 from inference.engine import (
     MODEL_REGISTRY,
@@ -22,6 +27,32 @@ ALLOWED_EXTENSIONS = {
     ".pgm", ".png", ".bmp",
     ".tif", ".tiff", ".wav"
 }
+
+
+@app.context_processor
+def benchmark_context():
+    try:
+        return {"benchmark": load_benchmark()}
+    except Exception:
+        app.logger.exception("Benchmark loading failed")
+        return {"benchmark": None}
+
+
+@app.route("/benchmark/figures/<filename>")
+def benchmark_figure(filename):
+    allowed = {
+        name
+        for figures in FIGURES.values()
+        for name, title in figures
+    }
+
+    if filename not in allowed:
+        abort(404)
+
+    return send_from_directory(
+        REPORT_DIR / "figures",
+        filename
+    )
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -64,7 +95,18 @@ def index():
 
                 threshold = get_threshold(selected_model)
 
+                preview = None
+
+                try:
+                    preview = build_preview(
+                        file_path,
+                        MODEL_REGISTRY[selected_model]["modality"]
+                    )
+                except Exception:
+                    app.logger.exception("Preview generation failed")
+
                 result = {
+                    "preview": preview,
                     "filename": filename,
                     "prediction": (
                         "Stego" if prediction.label == 1

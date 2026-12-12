@@ -178,7 +178,7 @@ def test_upload_prediction(
     assert response.status_code == 200
     assert 'class="error-message"' not in html
     assert path.name in html
-    assert "Stego Score" in html
+    assert "Điểm dự đoán Stego" in html
     assert expected.model_name in html
     assert f"{expected.score * 100:.2f}%" in html
 
@@ -187,7 +187,19 @@ def test_upload_prediction(
         else "COVER"
     )
 
-    assert f"<h2>{expected_class}</h2>" in html
+    assert f'<span class="verdict-label">{expected_class}</span>' in " ".join(html.split()).replace("> ", ">").replace(" <", "<")
+
+    expected_verdict = (
+        "PHÁT HIỆN DẤU HIỆU ẨN MÃ"
+        if expected.label == 1
+        else "CHƯA PHÁT HIỆN DẤU HIỆU ẨN MÃ"
+    )
+
+    assert f'<h2 class="verdict-title">{expected_verdict}</h2>' in " ".join(html.split()).replace("> ", ">").replace(" <", "<")
+
+    threshold = get_threshold(model)
+    assert expected.label == int(expected.score >= threshold)
+    assert f"{threshold * 100:.2f}%" in html
 
 
 # ========================================
@@ -306,5 +318,5 @@ def test_cnn_integration(client, sample_image):
 
         assert response.status_code == 200
         assert 'class="error-message"' not in html
-        assert "Stego Score" in html
+        assert "Điểm dự đoán Stego" in html
         assert "Yedroudj-Net" in html

@@ -127,6 +127,146 @@
                     </button>
 
                 </form>
+<div class="preview-section">
+    <div class="preview-heading">
+        <h3>Dữ liệu đã phân tích</h3>
+        <span>INPUT PREVIEW</span>
+    </div>
+
+    {% if result and not result.error and result.preview %}
+
+        {% set pv = result.preview %}
+
+        <p class="preview-filename">
+            {{ result.filename }}
+        </p>
+
+        {% if pv.type == "image" %}
+
+            <div class="image-preview">
+                <img src="{{ pv.src }}"
+                     alt="Ảnh đầu vào đã phân tích">
+            </div>
+
+            <div class="preview-meta">
+                <div>
+                    <span>Định dạng</span>
+                    <strong>{{ pv.format }}</strong>
+                </div>
+                <div>
+                    <span>Kích thước</span>
+                    <strong>{{ pv.width }} × {{ pv.height }}</strong>
+                </div>
+                <div>
+                    <span>Màu sắc</span>
+                    <strong>{{ pv.mode }}</strong>
+                </div>
+                <div>
+                    <span>Độ sâu bit</span>
+                    <strong>{{ pv.bit_depth }}-bit</strong>
+                </div>
+            </div>
+
+        {% elif pv.type == "audio" %}
+
+            <div class="waveform-preview">
+                <svg viewBox="0 0 600 215"
+                     role="img"
+                     aria-label="Waveform âm thanh đầu vào">
+
+                    {% for i in range(4) %}
+                        <line
+                            x1="{{ 10 + i * 580 / 3 }}"
+                            x2="{{ 10 + i * 580 / 3 }}"
+                            y1="10" y2="170"
+                            stroke="#334155"/>
+                    {% endfor %}
+
+                    <line x1="10" y1="90"
+                          x2="590" y2="90"
+                          stroke="#64748b"/>
+
+                    {% for point in pv.waveform %}
+                        <line
+                            x1="{{ point.x }}"
+                            x2="{{ point.x }}"
+                            y1="{{ point.y1 }}"
+                            y2="{{ point.y2 }}"
+                            stroke="#22d3ee"
+                            stroke-width="2"/>
+                    {% endfor %}
+
+                    {% for i in range(4) %}
+                        <text
+                            x="{{ 10 + i * 580 / 3 }}"
+                            y="200"
+                            text-anchor="{{ 'start' if i == 0 else 'end' if i == 3 else 'middle' }}"
+                            fill="#94a3b8"
+                            font-size="13">
+                            {{ i }}s
+                        </text>
+                    {% endfor %}
+                </svg>
+            </div>
+
+
+<div class="audio-player">
+    <h4>Nghe âm thanh đầu vào</h4>
+
+    <audio controls preload="metadata">
+        <source src="{{ pv.audio_src }}"
+                type="audio/wav">
+        Trình duyệt không hỗ trợ phát âm thanh.
+    </audio>
+
+    <p>Phát lại tệp WAV đã phân tích.</p>
+</div>
+
+<div class="preview-meta">
+                <div>
+                    <span>Định dạng</span>
+                    <strong>{{ pv.format }} PCM</strong>
+                </div>
+                <div>
+                    <span>Tần số lấy mẫu</span>
+                    <strong>{{ pv.sample_rate }} Hz</strong>
+                </div>
+                <div>
+                    <span>Kênh</span>
+                    <strong>Mono</strong>
+                </div>
+                <div>
+                    <span>Độ sâu bit</span>
+                    <strong>{{ pv.bit_depth }}-bit</strong>
+                </div>
+                <div>
+                    <span>Thời lượng</span>
+                    <strong>{{ "%.2f"|format(pv.duration) }} s</strong>
+                </div>
+                <div>
+                    <span>Số mẫu tín hiệu</span>
+                    <strong>{{ pv.samples }}</strong>
+                </div>
+            </div>
+
+        {% endif %}
+
+        <p class="preview-note">
+            Hiển thị dữ liệu đầu vào thực tế,
+            không biểu thị vị trí thông tin ẩn.
+        </p>
+
+    {% else %}
+
+        <div class="preview-empty">
+            <strong>Chưa có dữ liệu xem trước</strong>
+            <p>Ảnh hoặc waveform sẽ xuất hiện
+               sau khi phân tích thành công.</p>
+        </div>
+
+    {% endif %}
+</div>
+
 
             </section>
 
@@ -145,37 +285,76 @@
 
                     {% else %}
 
-                        <div class="prediction
-                            {{ 'stego' if result.label == 1 else 'cover' }}">
 
-                            <p>Kết quả dự đoán</p>
+<div class="prediction
+    {{ 'stego' if result.label == 1 else 'cover' }}">
 
-                            <h2>{{ result.prediction | upper }}</h2>
+    <p>KẾT LUẬN PHÂN TÍCH</p>
 
-                            <span>
-                                {% if result.label == 1 %}
-                                    Phát hiện dấu hiệu dữ liệu ẩn
-                                {% else %}
-                                    Không phát hiện dấu hiệu dữ liệu ẩn
-                                {% endif %}
-                            </span>
+    <h2 class="verdict-title">
+        {% if result.label == 1 %}
+            PHÁT HIỆN DẤU HIỆU ẨN MÃ
+        {% else %}
+            CHƯA PHÁT HIỆN DẤU HIỆU ẨN MÃ
+        {% endif %}
+    </h2>
 
-                        </div>
+    <span class="verdict-label">
+        {{ result.prediction | upper }}
+    </span>
+</div>
 
-                        <div class="score-header">
-                            <span>Stego Score</span>
-                            <strong>
-                                {{ "%.2f" | format(result.score * 100) }}%
-                            </strong>
-                        </div>
+<div class="score-grid">
+    <div class="score-card">
+        <span>Điểm dự đoán Stego</span>
+        <strong>
+            {{ "%.2f" | format(result.score * 100) }}%
+        </strong>
+    </div>
 
-                        <div class="score-track">
-                            <div class="score-fill"
-                                 style="width: {{ result.score * 100 }}%">
-                            </div>
-                        </div>
+    <div class="score-card">
+        <span>Ngưỡng phân loại</span>
+        <strong>
+            {{ "%.2f" | format(result.threshold * 100) }}%
+        </strong>
+    </div>
+</div>
 
-                        <div class="result-details">
+<div class="score-track v3-track">
+    <div class="score-fill
+        {{ 'stego-fill' if result.label == 1 else 'cover-fill' }}"
+        style="width: {{ result.score * 100 }}%">
+    </div>
+
+    <div class="threshold-marker"
+        style="left: {{ result.threshold * 100 }}%">
+    </div>
+</div>
+
+<div class="score-scale">
+    <span>0%</span>
+    <span>100%</span>
+</div>
+
+<div class="decision-explanation">
+    <strong>Giải thích kết luận</strong>
+
+    {% if result.label == 1 %}
+        <p>
+            Điểm dự đoán lớn hơn hoặc bằng ngưỡng
+            phân loại nên mô hình nhận định tệp
+            có dấu hiệu ẩn mã (Stego).
+        </p>
+    {% else %}
+        <p>
+            Điểm dự đoán nhỏ hơn ngưỡng phân loại
+            nên mô hình chưa phát hiện dấu hiệu
+            ẩn mã trong tệp (Cover).
+        </p>
+    {% endif %}
+</div>
+
+<div class="result-details">
 
                             <div>
                                 <span>Tên file</span>
@@ -214,7 +393,7 @@
 
                         <p class="disclaimer">
                             Kết quả là dự đoán của mô hình,
-                            không phải bằng chứng tuyệt đối
+                            không phải tỷ lệ thông tin ẩn hay bằng chứng tuyệt đối
                             về sự tồn tại của thông tin ẩn.
                         </p>
 
@@ -300,6 +479,8 @@
             </div>
 
         </section>
+
+    {% include "benchmark.html" %}
 
     </main>
 
