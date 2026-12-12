@@ -88,7 +88,7 @@ def run(args):
     params["nthread"] = params.pop("n_jobs")
     params["seed"] = params.pop("random_state")
     params["scale_pos_weight"] = weight
-    params["max_bin"] = 256
+    params["max_bin"] = 64
     params["max_cached_hist_node"] = 2
 
     if args.smoke:
@@ -288,7 +288,7 @@ def run(args):
         store.root / "manifest.json"
     )
     config["external_memory_parameters"] = {
-        "max_bin": 256,
+        "max_bin": 64,
         "max_cached_hist_node": 2,
         "cache_location": "/tmp",
     }
