@@ -1,0 +1,39 @@
+{
+    "model_name": "SPAM-686 + XGBoost",
+    "training_time_sec": 4.235505698999987,
+    "best_iteration": 152,
+    "best_validation_logloss": 0.6623627740579346,
+    "validation_metrics": {
+        "accuracy": 0.625,
+        "precision": 0.7916666666666666,
+        "recall": 0.59375,
+        "f1": 0.6785714285714286,
+        "roc_auc": 0.6279296875,
+        "tn": 22,
+        "fp": 10,
+        "fn": 26,
+        "tp": 38,
+        "threshold": 0.5391827821731567
+    },
+    "test_metrics": {
+        "accuracy": 0.6172839506172839,
+        "precision": 0.7555555555555555,
+        "recall": 0.6296296296296297,
+        "f1": 0.6868686868686869,
+        "roc_auc": 0.6282578875171467,
+        "tn": 16,
+        "fp": 11,
+        "fn": 20,
+        "tp": 34,
+        "threshold": 0.5391827821731567,
+        "fpr": 0.4074074074074074,
+        "fnr": 0.37037037037037035,
+        "detection_error": 0.38888888888888884,
+        "test_samples": 81,
+        "total_inference_time_sec": 0.0008182169999599864,
+        "average_inference_time_ms": 0.01010144444395045
+    },
+    "balance_mode": "balanced",
+    "threshold_metric": "balanced_accuracy",
+    "scale_pos_weight": 1.0
+}

@@ -360,3 +360,358 @@ Kiểm thử:
 - Checkpoint distribution: Pending.
 - Clean environment verification: Pending.
 - Final Pull Request: Pending.
+
+---
+
+## 17. Tích hợp Image ML Optimization V3
+
+### 17.1. Mục tiêu
+
+- Tích hợp các cấu hình cải tiến Image ML.
+- Giảm ảnh hưởng của mất cân bằng lớp Cover/Stego.
+- Giữ nguyên mô hình và kết quả Baseline V2.
+- Bổ sung giao diện so sánh thực nghiệm.
+
+### 17.2. Các bước tích hợp
+
+1. Kiểm tra branch feature/image-ml-optimization.
+2. Kiểm tra mã nguồn, model, config và kết quả E0-E5.
+3. Kiểm tra xung đột và merge vào feature/system-v3.
+4. Kiểm thử 12 cấu hình SPAM và SRM.
+5. Đối chiếu Validation/Test và kiểm tra group leakage.
+6. Chọn cấu hình theo Validation Balanced Accuracy.
+7. Bổ sung model vào Unified Inference Engine.
+8. Đồng bộ threshold và tên mô hình hiển thị.
+9. Tạo module inference/optimization_view.py.
+10. Kết nối dữ liệu Benchmark với Flask.
+11. Tạo templates/optimization.html.
+12. Tích hợp bảng so sánh và sáu biểu đồ thực nghiệm.
+13. Kiểm tra giao diện và upload ảnh.
+14. Đối chiếu kết quả inference với predictions.csv.
+15. Bổ sung regression test và chạy toàn bộ test.
+
+### 17.3. Cấu hình triển khai
+
+| Model ID | Configuration | Threshold |
+|---|---|---:|
+| spam_optimized | E5_balanced_ba | 0.5391827821731567 |
+| srm_optimized | E3_baseline_ba | 0.6550536155700684 |
+
+SPAM E5 sử dụng dữ liệu Train cân bằng và chọn
+threshold theo Balanced Accuracy.
+
+SRM E3 giữ phương pháp huấn luyện baseline và
+chọn threshold theo Balanced Accuracy.
+
+Hai cấu hình được chọn dựa trên Validation,
+không lựa chọn dựa trên kết quả Test.
+
+### 17.4. Kết quả thực nghiệm
+
+| Model | Baseline BA | Optimized BA |
+|---|---:|---:|
+| SPAM | 53.70% | 61.11% |
+| SRM | 61.11% | 67.59% |
+
+SPAM tăng 7.41 điểm phần trăm Balanced Accuracy.
+
+SRM tăng 6.48 điểm phần trăm Balanced Accuracy.
+
+Cả hai cấu hình giảm cảnh báo nhầm Cover,
+nhưng Recall giảm và số mẫu Stego bị bỏ sót tăng.
+
+### 17.5. Kiểm thử và nghiệm thu
+
+- 12/12 cấu hình thực nghiệm được kiểm tra.
+- 972/972 lượt dự đoán khớp nhãn đã lưu.
+- Sai lệch score tối đa: 2.97e-8.
+- SPAM Optimized qua Engine: 81/81 khớp.
+- SRM Optimized qua Engine: 81/81 khớp.
+- System Integration Test: 23/23.
+- V3 Regression Test: 26/26.
+- Full Project Test: 288/288.
+- Thời gian Full Test: 31.09 giây.
+- Kiểm tra dependencies: PASS.
+- Git diff check: PASS.
+- Kiểm tra tải 16 biểu đồ: PASS.
+
+Tỷ lệ khớp kết quả inference không phải Accuracy
+của mô hình trên nhãn thực tế.
+
+### 17.6. Các file tích hợp chính
+
+- inference/engine.py
+- inference/optimization_view.py
+- app.py
+- templates/index.html
+- templates/benchmark.html
+- templates/optimization.html
+- static/css/style.css
+- tests/test_system_integration.py
+- tests/test_system_v3.py
+
+### 17.7. Giới hạn
+
+- Kết quả Image ML thuộc thực nghiệm pilot.
+- Validation gồm 96 mẫu, Test gồm 81 mẫu.
+- Chưa đánh giá khả năng tổng quát trên dữ liệu ngoài.
+- CNN và Audio vẫn sử dụng cấu hình Baseline V2.
+- Không diễn giải Stego Score là tỷ lệ dữ liệu ẩn.
+- Cần kiểm tra khả năng tái lập trên môi trường mới.
+
+## 18. Kiem tra kha nang tai trien khai System V3
+
+### 18.1. Phan phoi model
+
+- Commit checkpoint CNN: af62b4e.
+- Checkpoint size: 1796533 bytes.
+- Model artifacts: 12/12 available.
+- Model Registry: 6/6 available.
+- CNN SHA256 verification: PASS.
+
+### 18.2. Clean Clone Verification
+
+Clone branch feature/system-v3 sang thu muc doc lap:
+
+    /workspaces/Steganalysis-clean-test
+
+Ket qua:
+
+- Model Loading: 6/6 PASS.
+- Full Test Suite: 288/288 PASS.
+- Runtime: 27.57 seconds.
+- Dependency Check: PASS.
+- Flask Homepage: HTTP 200.
+- Baseline V2 Dashboard: PASS.
+- Optimization V3 Dashboard: PASS.
+
+### 18.3. Dependency Resolution
+
+Kiem tra bang lenh:
+
+    python -m pip install --dry-run --ignore-installed -r requirements-system.txt
+
+Ket qua: PASS.
+
+Qua trinh phan giai dependencies thanh cong.
+Chua cai dat lai toan bo thu vien do gioi han dung luong.
+
+### 18.4. Gioi han
+
+Clean Clone su dung moi truong Python 3.14.2 hien co.
+Chua xac minh fresh installation tren moi truong doc lap.
+Khong dong nhat ket qua kiem thu voi Accuracy cua model.
+CNN va Audio cai tien se duoc tich hop khi san sang.
+
+## 19. Dong bo bieu do voi cau hinh trien khai V3
+
+### 19.1. Van de phat hien
+
+- Bieu do goc cua TV2 so sanh E0 va E5 cho ca SPAM va SRM.
+- System V3 trien khai SPAM E5 va SRM E3.
+- Cau hinh duoc chon dua tren Validation Balanced Accuracy.
+
+### 19.2. Giai phap
+
+- Tao module benchmarks/deployment_figures.py.
+- Doc so lieu truc tiep tu experiment_summary.csv.
+- Tao deployment_before_after.png.
+- Tao deployment_confusion_matrix.png.
+- Cap nhat inference/optimization_view.py.
+- Giu nguyen bieu do va ket qua goc cua TV2.
+- Khong thay doi model, threshold hoac du lieu.
+
+### 19.3. Ket qua
+
+- SPAM E0 -> E5: BA 53.70% -> 61.11%.
+- SRM E0 -> E3: BA 61.11% -> 67.59%.
+- Confusion Matrix khop cau hinh trien khai.
+- Dashboard hien thi du 6 bieu do.
+- Bon bieu do con lai the hien toan bo E0-E5.
+- Full Regression Test: 288/288 PASS.
+- Runtime: 31.55 seconds.
+- Dependency Check: PASS.
+- Git Diff Check: PASS.
+
+### 19.4. Tai tao bieu do
+
+    python -m benchmarks.deployment_figures
+
+## 20. External Audio Evaluation - Cover Pilot
+
+### 20.1. Dataset
+- Source: LibriSpeech test-clean.
+- Total source files: 2620 FLAC.
+- External speakers: 40.
+- Overlapping speakers with dev-clean: 0.
+- Available 3-second segments: 5135.
+- Selected Cover samples: 50.
+- Random seed: 42.
+- Input: WAV PCM 16-bit, mono, 16 kHz, 3 seconds.
+
+### 20.2. Evaluation protocol
+- Model: Audio XGBoost baseline.
+- Original threshold: 0.32919636368751526.
+- No retraining or threshold adjustment.
+- Input validation: 50/50 PASS.
+- Prediction consistency: 50/50 PASS.
+
+### 20.3. Results
+- True Negative: 4.
+- False Positive: 46.
+- Specificity: 8%.
+- False Positive Rate: 92%.
+- Internal V2 FPR: 93.33%.
+
+### 20.4. Limitations
+- High false positive rate persists on external Cover samples.
+- Speaker independence has been verified.
+- Both datasets belong to LibriSpeech.
+- External Stego samples are pending.
+- Binary classification evaluation is incomplete.
+- Accuracy, Recall, F1 and ROC-AUC for the full
+  external dataset have not been established.
+
+### 20.5. Evidence
+- results/external_benchmark/audio_cover/metrics.csv
+- results/external_benchmark/audio_cover/predictions.csv
+
+## 21. External Image Cover Benchmark and Dashboard
+
+### 21.1. Muc tieu
+
+- Danh gia kha nang nhan dien Cover tren du lieu ben ngoai.
+- Kiem tra kha nang giam canh bao nham sau toi uu Image ML.
+- Giu nguyen model va threshold da chon tren Validation.
+- Tich hop ket qua External Image va Audio vao Dashboard V3.
+
+### 21.2. Kiem tra du lieu noi bo
+
+- Tong so anh Cover noi bo: 10000.
+- So fingerprint SHA256 pixel duy nhat: 9996.
+- So nhom anh trung lap: 4.
+- So ban ghi thuoc cac nhom trung lap: 8.
+- Khong phat hien nhom trung lap xuyen Train/Val/Test.
+- Khong thay doi dataset va split hien tai.
+
+### 21.3. Chuan bi External Image
+
+- Dataset: BOWS2.
+- Nguon: http://dud.inf.tu-dresden.de/~westfeld/rsp/bows2-1g.tar.gz
+- Kiem tra archive va giai nen thanh cong.
+- Tong so anh PGM doc duoc: 1001.
+- Dinh dang goc: grayscale 8-bit, 512x512.
+- So loi doc anh: 0.
+- Kiem tra fingerprint voi Cover noi bo bang 4 resize methods:
+  BILINEAR, BICUBIC, LANCZOS va BOX.
+- Tong so phep so sanh fingerprint: 4004.
+- Khong phat hien fingerprint trung khop.
+- Chon 50 anh Cover voi random seed 42.
+- Resize BICUBIC xuong 256x256.
+- Metadata: data/external/metadata/image_cover.csv.
+- Validate input: 50/50 PASS.
+
+### 21.4. Quy trinh tich hop
+
+1. Kiem tra tai nguyen va nguon dataset.
+2. Tao fingerprint cho anh Cover noi bo.
+3. Audit duplicate va cross-split leakage.
+4. Tai, giai nen va kiem tra BOWS2.
+5. Kiem tra fingerprint Internal va External.
+6. Chon 50 anh Cover va tao metadata.
+7. Validate input theo chuan inference.
+8. Kiem tra kha nang load 5 model anh.
+9. Chay inference tren cung 50 anh Cover.
+10. Luu predictions va metrics.
+11. Audit 250 du doan va 5 bang metrics.
+12. Tao 4 bieu do External Benchmark.
+13. Tao module inference/external_view.py.
+14. Tao template templates/external.html.
+15. Ket noi context processor va figure routes trong Flask.
+16. Include section 07 vao templates/index.html.
+17. Bo sung CSS cho bo cuc bieu do 2x2.
+18. Kiem tra giao dien va regression test.
+
+### 21.5. Ket qua External Image Cover
+
+| Model | Samples | TN | FP | Specificity | FPR |
+|---|---:|---:|---:|---:|---:|
+| SPAM E0 | 50 | 1 | 49 | 2% | 98% |
+| SRM E0 | 50 | 0 | 50 | 0% | 100% |
+| Yedroudj-Net | 50 | 7 | 43 | 14% | 86% |
+| SPAM E5 | 50 | 30 | 20 | 60% | 40% |
+| SRM E3 | 50 | 17 | 33 | 34% | 66% |
+
+- SPAM E5 giam FPR 58 diem phan tram.
+- SPAM E5 giam 29 canh bao nham.
+- SRM E3 giam FPR 34 diem phan tram.
+- SRM E3 giam 17 canh bao nham.
+- Prediction consistency: 250/250 PASS.
+- Common test samples: 50/50 PASS.
+- Metrics consistency: 5/5 PASS.
+
+### 21.6. External Audio Cover
+
+- Dataset: LibriSpeech test-clean.
+- So mau Cover: 50.
+- So nguoi noi: 40.
+- Khong phat hien speaker ID trung voi dev-clean.
+- TN: 4.
+- FP: 46.
+- Specificity: 8%.
+- External FPR: 92%.
+- Internal FPR: 93.33%.
+- Audio baseline van co ty le canh bao nham cao.
+
+### 21.7. Dashboard External Evaluation
+
+- Bo sung section 07: Danh gia du lieu ben ngoai.
+- External Image Cover: 50 mau.
+- External Audio Cover: 50 mau.
+- Tong so luot du doan: 300.
+- Hien thi TN, FP, Specificity, FPR va Threshold.
+- Hien thi Mean va P95 inference time cho Image.
+- So sanh Baseline va Optimized.
+- So sanh Internal va External Audio.
+- Doc metrics truc tiep tu CSV.
+- Hien thi 4 bieu do theo bo cuc 2x2.
+- Giu nguyen Baseline V2 va Optimization V3.
+
+### 21.8. Kiem thu
+
+- External View: PASS.
+- Homepage: HTTP 200.
+- External figure routes: 4/4 HTTP 200.
+- Invalid figure routes: HTTP 404.
+- Desktop visual inspection: PASS.
+- External tests: 27/27 PASS (0.49s).
+- Full regression tests: 315/315 PASS (28.71s).
+- Python environment: 3.14.2.
+
+### 21.9. File minh chung
+
+- benchmarks/external_figures.py
+- inference/external_view.py
+- templates/external.html
+- tests/test_external_view.py
+- results/external_benchmark/data_audit/
+- results/external_benchmark/image_cover/metrics.csv
+- results/external_benchmark/image_cover/predictions.csv
+- results/external_benchmark/audio_cover/metrics.csv
+- results/external_benchmark/audio_cover/predictions.csv
+- results/external_benchmark/figures/
+
+### 21.10. Han che va huong phat trien
+
+- Day la Cover-only pilot benchmark.
+- Chua co External Stego cho Image va Audio.
+- Chua danh gia day du Recall, F1, Balanced Accuracy va ROC-AUC.
+- Exact fingerprint khong chung minh tinh doc lap hoan toan.
+- Chua kiem tra near-duplicate va nguon goc anh day du.
+- Resize co the lam thay doi phan bo dac trung.
+- Hai tap Audio deu thuoc LibriSpeech.
+- FPR cua cac model van con cao.
+- Khong ket luan model da san sang trien khai thuc te.
+- Can bo sung External Stego va mo rong kich thuoc mau.
+- Can lap lai benchmark de xac nhan do on dinh cua latency.
+- Chua kiem tra giao dien tren thiet bi di dong.

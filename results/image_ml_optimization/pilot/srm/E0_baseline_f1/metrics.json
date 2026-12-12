@@ -1,0 +1,39 @@
+{
+    "model_name": "Full SRM + XGBoost",
+    "training_time_sec": 97.07854958099983,
+    "best_iteration": 44,
+    "best_validation_logloss": 0.6244454262778163,
+    "validation_metrics": {
+        "accuracy": 0.6979166666666666,
+        "precision": 0.6881720430107527,
+        "recall": 1.0,
+        "f1": 0.8152866242038217,
+        "roc_auc": 0.58203125,
+        "tn": 3,
+        "fp": 29,
+        "fn": 0,
+        "tp": 64,
+        "threshold": 0.47825324535369873
+    },
+    "test_metrics": {
+        "accuracy": 0.7407407407407407,
+        "precision": 0.72,
+        "recall": 1.0,
+        "f1": 0.8372093023255814,
+        "roc_auc": 0.7434842249657064,
+        "tn": 6,
+        "fp": 21,
+        "fn": 0,
+        "tp": 54,
+        "threshold": 0.47825324535369873,
+        "fpr": 0.7777777777777778,
+        "fnr": 0.0,
+        "detection_error": 0.3888888888888889,
+        "test_samples": 81,
+        "total_inference_time_sec": 0.009900676999905045,
+        "average_inference_time_ms": 0.1222305802457413
+    },
+    "balance_mode": "baseline",
+    "threshold_metric": "f1",
+    "scale_pos_weight": 1.0
+}

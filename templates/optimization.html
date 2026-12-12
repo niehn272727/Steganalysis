@@ -1,0 +1,215 @@
+<section class="panel benchmark-panel">
+
+    <div class="benchmark-heading">
+        <h2>06. Tối ưu mô hình Image ML</h2>
+        <span class="benchmark-version">OPTIMIZATION V3</span>
+    </div>
+
+    {% if optimization %}
+
+    <p class="benchmark-description">
+        So sánh 12 cấu hình thực nghiệm SPAM và SRM.
+        Validation: 96 mẫu. Test: 81 mẫu.
+        Cấu hình triển khai được chọn theo Balanced Accuracy
+        trên Validation.
+    </p>
+
+    {% for feature, group in optimization.groups.items() %}
+
+    <details class="benchmark-group">
+
+        <summary>
+            {{ feature }} + XGBoost:
+            E0 → {{ group.optimized.experiment }}
+        </summary>
+
+        <div class="benchmark-body">
+
+            <div class="benchmark-stats">
+                <div>
+                    <span>Baseline E0</span>
+                    <strong>
+                        {{ "%.2f" | format(
+                            group.baseline.test_balanced_accuracy * 100
+                        ) }}%
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Optimized {{ group.optimized.experiment }}</span>
+                    <strong>
+                        {{ "%.2f" | format(
+                            group.optimized.test_balanced_accuracy * 100
+                        ) }}%
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Thay đổi Balanced Accuracy</span>
+                    <strong>
+                        {{ "%+.2f" | format(group.improvement) }} đpt
+                    </strong>
+                </div>
+            </div>
+
+            <h3>So sánh Baseline và Optimized trên Test</h3>
+
+            <div class="benchmark-table-wrap">
+                <table class="benchmark-table">
+                    <thead>
+                        <tr>
+                            <th>Chỉ số</th>
+                            <th>Baseline E0</th>
+                            <th>Optimized</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for key, title in [
+                            ("accuracy", "Accuracy"),
+                            ("precision", "Precision"),
+                            ("recall", "Recall"),
+                            ("f1", "F1"),
+                            ("specificity", "Specificity"),
+                            ("balanced_accuracy", "Balanced Accuracy"),
+                            ("fpr", "False Positive Rate"),
+                            ("fnr", "False Negative Rate")
+                        ] %}
+                        <tr>
+                            <td>{{ title }}</td>
+                            <td>
+                                {{ "%.2f" | format(
+                                    group.baseline["test_" + key] * 100
+                                ) }}%
+                            </td>
+                            <td>
+                                {{ "%.2f" | format(
+                                    group.optimized["test_" + key] * 100
+                                ) }}%
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                        <tr>
+                            <td>ROC-AUC</td>
+                            <td>{{ "%.4f" | format(group.baseline.test_roc_auc) }}</td>
+                            <td>{{ "%.4f" | format(group.optimized.test_roc_auc) }}</td>
+                        </tr>
+
+                        <tr>
+                            <td>Threshold</td>
+                            <td>{{ "%.6f" | format(group.baseline.test_threshold) }}</td>
+                            <td>{{ "%.6f" | format(group.optimized.test_threshold) }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>Thực nghiệm E0–E5</h3>
+
+            <div class="benchmark-table-wrap">
+                <table class="benchmark-table">
+
+                    <thead>
+                        <tr>
+                            <th>Experiment</th>
+                            <th>Balance Mode</th>
+                            <th>Threshold Metric</th>
+                            <th>Val BA</th>
+                            <th>Test BA</th>
+                            <th>Test AUC</th>
+                            <th>Test Recall</th>
+                            <th>Test Specificity</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for row in group.rows %}
+                        <tr class="{{ 'optimization-selected' if row.selected else '' }}">
+                            <td>
+                                {{ row.experiment }}
+                                {% if row.selected %}
+                                <small> - Selected</small>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ row.balance_mode }}</td>
+                            <td>{{ row.threshold_metric }}</td>
+
+                            {% for key in [
+                                "validation_balanced_accuracy",
+                                "test_balanced_accuracy"
+                            ] %}
+                            <td>
+                                {{ "%.2f" | format(row[key] * 100) }}%
+                            </td>
+                            {% endfor %}
+
+                            <td>{{ "%.4f" | format(row.test_roc_auc) }}</td>
+                            <td>{{ "%.2f" | format(row.test_recall * 100) }}%</td>
+                            <td>{{ "%.2f" | format(row.test_specificity * 100) }}%</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+            <div class="benchmark-note">
+                <strong>Nhận xét</strong>
+
+                {% if feature == "SPAM" %}
+                <p>
+                    E5 cân bằng dữ liệu Train và tối ưu ngưỡng
+                    theo Balanced Accuracy. Specificity tăng,
+                    nhưng Recall và Accuracy giảm.
+                </p>
+                {% else %}
+                <p>
+                    E3 giữ nguyên phương pháp huấn luyện
+                    baseline và tối ưu ngưỡng phân loại.
+                    Specificity tăng, Recall giảm,
+                    Accuracy không đổi trên tập Test này.
+                </p>
+                {% endif %}
+            </div>
+
+        </div>
+    </details>
+
+    {% endfor %}
+
+    <details class="benchmark-group">
+        <summary>Sáu biểu đồ thực nghiệm Optimization</summary>
+
+        <div class="benchmark-body">
+            <div class="benchmark-figures">
+
+                {% for filename, caption in optimization.figures %}
+                <figure>
+                    <a href="{{ url_for('optimization_figure', filename=filename) }}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        <img src="{{ url_for('optimization_figure', filename=filename) }}"
+                             alt="{{ caption }}"
+                             loading="lazy">
+                    </a>
+                    <figcaption>{{ caption }}</figcaption>
+                </figure>
+                {% endfor %}
+
+            </div>
+        </div>
+    </details>
+
+    <p class="benchmark-description">
+        Kết quả thuộc thực nghiệm pilot, chưa đại diện cho
+        toàn bộ dataset hoặc dữ liệu bên ngoài.
+        Không lựa chọn cấu hình dựa trên Test.
+    </p>
+
+    {% else %}
+    <p>Chưa có dữ liệu Image ML Optimization.</p>
+    {% endif %}
+
+</section>

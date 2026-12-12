@@ -1,0 +1,210 @@
+<section class="panel benchmark-panel">
+
+    <div class="benchmark-heading">
+        <h2>05. Đánh giá hiệu suất mô hình</h2>
+        <span class="benchmark-version">BASELINE V2</span>
+    </div>
+
+    {% if benchmark %}
+
+    <p class="benchmark-description">
+        Kết quả thực nghiệm ngày {{ benchmark.date }}.
+        Đánh giá riêng biệt mô hình ảnh và âm thanh.
+    </p>
+
+    {% for modality, title in [
+        ("image", "Phát hiện ẩn mã trong ảnh"),
+        ("audio", "Phát hiện ẩn mã trong âm thanh")
+    ] %}
+
+    {% set rows = benchmark[modality] %}
+
+    <details class="benchmark-group"
+             >
+
+        <summary>{{ title }}</summary>
+
+        <div class="benchmark-body">
+
+            <div class="benchmark-stats">
+
+                <div>
+                    <span>Số cấu hình</span>
+                    <strong>{{ rows | length }}</strong>
+                </div>
+
+                <div>
+                    <span>Mẫu Test chung</span>
+                    <strong>{{ rows[0].samples }}</strong>
+                </div>
+
+                <div>
+                    <span>ROC-AUC cao nhất</span>
+                    <strong>
+                        {{ "%.4f" | format(
+                            rows | map(attribute="roc_auc") | max
+                        ) }}
+                    </strong>
+                </div>
+
+            </div>
+
+            <div class="benchmark-table-wrap">
+                <table class="benchmark-table">
+
+                    <thead>
+                        <tr>
+                            <th>Mô hình</th>
+                            <th>Accuracy</th>
+                            <th>Precision</th>
+                            <th>Recall</th>
+                            <th>F1</th>
+                            <th>ROC-AUC</th>
+                            <th>Balanced Acc.</th>
+                            <th>Specificity</th>
+                            <th>Latency (ms)</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for row in rows %}
+                        <tr>
+                            <td>{{ row.display_name }}</td>
+
+                            {% for metric in [
+                                "accuracy", "precision",
+                                "recall", "f1"
+                            ] %}
+                            <td>
+                                {{ "%.2f" | format(
+                                    row[metric] * 100
+                                ) }}%
+                            </td>
+                            {% endfor %}
+
+                            <td>
+                                {{ "%.4f" | format(row.roc_auc) }}
+                            </td>
+
+                            <td>
+                                {{ "%.2f" | format(
+                                    row.balanced_accuracy * 100
+                                ) }}%
+                            </td>
+
+                            <td>
+                                {{ "%.2f" | format(
+                                    row.specificity * 100
+                                ) }}%
+                            </td>
+
+                            <td>
+                                {{ "%.2f" | format(
+                                    row.mean_inference_ms
+                                ) }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+            <h3>So sánh ROC-AUC</h3>
+
+            {% for row in rows %}
+            <div class="benchmark-bar-item">
+
+                <div class="benchmark-bar-label">
+                    <span>{{ row.display_name }}</span>
+                    <strong>
+                        {{ "%.4f" | format(row.roc_auc) }}
+                    </strong>
+                </div>
+
+                <div class="benchmark-track">
+                    <div class="benchmark-fill"
+                         style="width: {{ row.roc_auc * 100 }}%">
+                    </div>
+                    <div class="random-marker"></div>
+                </div>
+
+            </div>
+            {% endfor %}
+
+            <p class="benchmark-description">
+                Vạch trắng: ROC-AUC = 0.5,
+                mức tham chiếu phân biệt ngẫu nhiên.
+            </p>
+
+            <h3>Biểu đồ thực nghiệm</h3>
+
+            <div class="benchmark-figures">
+
+                {% for filename, caption in
+                    benchmark.figures[modality] %}
+
+                <figure>
+                    <a href="{{ url_for(
+                        'benchmark_figure',
+                        filename=filename
+                    ) }}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+
+                        <img src="{{ url_for(
+                            'benchmark_figure',
+                            filename=filename
+                        ) }}"
+                             alt="{{ caption }}"
+                             loading="lazy">
+                    </a>
+
+                    <figcaption>{{ caption }}</figcaption>
+                </figure>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="benchmark-note">
+
+                <strong>Nhận xét và giới hạn</strong>
+
+                {% if modality == "image" %}
+                <p>
+                    Yedroudj-Net đạt ROC-AUC cao nhất
+                    trên 81 mẫu Test chung hiện tại.
+                    Quy mô dữ liệu huấn luyện giữa
+                    các mô hình chưa đồng nhất.
+                </p>
+                {% else %}
+                <p>
+                    Accuracy tương đối cao nhưng
+                    ROC-AUC gần 0.5. Khả năng phân biệt
+                    Cover và Stego còn hạn chế.
+                    Audio Extended là cấu hình
+                    thực nghiệm bổ sung.
+                </p>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </details>
+
+    {% endfor %}
+
+    <p class="benchmark-description">
+        Đây là kết quả Baseline V2, chưa phải kết quả
+        tối ưu E0–E5 hoặc External Testing.
+    </p>
+
+    {% else %}
+
+    <p>Chưa có dữ liệu benchmark khả dụng.</p>
+
+    {% endif %}
+
+</section>

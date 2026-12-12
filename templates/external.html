@@ -1,0 +1,250 @@
+<section class="panel benchmark-panel" id="external-evaluation">
+
+    <div class="benchmark-heading">
+        <h2>07. Đánh giá dữ liệu bên ngoài</h2>
+        <span class="benchmark-version">EXTERNAL EVALUATION</span>
+    </div>
+
+    {% if external %}
+
+    <p class="benchmark-description">
+        Đánh giá khả năng nhận diện Cover trên dữ liệu bên ngoài.
+        Giữ nguyên mô hình và ngưỡng phân loại đã triển khai.
+    </p>
+
+    <div class="benchmark-stats">
+        <div>
+            <span>External Image Cover</span>
+            <strong>{{ external.image_samples }}</strong>
+        </div>
+
+        <div>
+            <span>External Audio Cover</span>
+            <strong>{{ external.audio_samples }}</strong>
+        </div>
+
+        <div>
+            <span>Total Predictions</span>
+            <strong>{{ external.total_predictions }}</strong>
+        </div>
+    </div>
+
+    <details class="benchmark-group">
+
+        <summary>External Image - BOWS2</summary>
+
+        <div class="benchmark-body">
+
+            <p class="benchmark-description">
+                50 ảnh grayscale, resize BICUBIC từ
+                512 × 512 xuống 256 × 256.
+                Random seed: 42.
+            </p>
+
+            <div class="benchmark-stats">
+                <div>
+                    <span>SPAM - Giảm FPR</span>
+                    <strong>
+                        {{ "%.2f" | format(external.spam_reduction) }} đpt
+                    </strong>
+                </div>
+
+                <div>
+                    <span>SRM - Giảm FPR</span>
+                    <strong>
+                        {{ "%.2f" | format(external.srm_reduction) }} đpt
+                    </strong>
+                </div>
+            </div>
+
+            <h3>Kết quả trên cùng tập External Cover</h3>
+
+            <div class="benchmark-table-wrap">
+                <table class="benchmark-table">
+
+                    <thead>
+                        <tr>
+                            <th>Model</th>
+                            <th>Samples</th>
+                            <th>TN</th>
+                            <th>FP</th>
+                            <th>Specificity</th>
+                            <th>FPR</th>
+                            <th>Threshold</th>
+                            <th>Mean (ms)</th>
+                            <th>P95 (ms)</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for row in external.image %}
+
+                        <tr class="{{ 'optimization-selected' if row.model_id.endswith('_optimized') else '' }}">
+                            <td>{{ row.name }}</td>
+                            <td>{{ row.samples }}</td>
+                            <td>{{ row.tn }}</td>
+                            <td>{{ row.fp }}</td>
+
+                            <td>
+                                {{ "%.2f" | format(row.specificity * 100) }}%
+                            </td>
+
+                            <td>
+                                {{ "%.2f" | format(row.fpr * 100) }}%
+                            </td>
+
+                            <td>
+                                {{ "%.6f" | format(row.threshold) }}
+                            </td>
+
+                            <td>
+                                {{ "%.2f" | format(row.mean_inference_ms) }}
+                            </td>
+
+                            <td>
+                                {{ "%.2f" | format(row.p95_inference_ms) }}
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+            <div class="benchmark-note">
+                <strong>Nhận xét</strong>
+                <p>
+                    SPAM E5 và SRM E3 giảm tỷ lệ cảnh báo nhầm
+                    so với cấu hình baseline trên tập Cover này.
+                    Chưa đánh giá khả năng phát hiện External Stego.
+                </p>
+            </div>
+
+        </div>
+    </details>
+
+    <details class="benchmark-group">
+
+        <summary>External Audio - LibriSpeech test-clean</summary>
+
+        <div class="benchmark-body">
+
+            <div class="benchmark-stats">
+                <div>
+                    <span>Internal FPR</span>
+                    <strong>
+                        {{ "%.2f" | format(external.internal_audio_fpr * 100) }}%
+                    </strong>
+                </div>
+
+                <div>
+                    <span>External FPR</span>
+                    <strong>
+                        {{ "%.2f" | format(external.audio.fpr * 100) }}%
+                    </strong>
+                </div>
+
+                <div>
+                    <span>External Speakers</span>
+                    <strong>{{ external.audio.speakers }}</strong>
+                </div>
+            </div>
+
+            <div class="benchmark-table-wrap">
+                <table class="benchmark-table">
+                    <thead>
+                        <tr>
+                            <th>Model</th>
+                            <th>Samples</th>
+                            <th>TN</th>
+                            <th>FP</th>
+                            <th>Specificity</th>
+                            <th>FPR</th>
+                            <th>Threshold</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td>Audio XGBoost</td>
+                            <td>{{ external.audio.samples }}</td>
+                            <td>{{ external.audio.tn }}</td>
+                            <td>{{ external.audio.fp }}</td>
+
+                            <td>
+                                {{ "%.2f" | format(external.audio.specificity * 100) }}%
+                            </td>
+
+                            <td>
+                                {{ "%.2f" | format(external.audio.fpr * 100) }}%
+                            </td>
+
+                            <td>
+                                {{ "%.6f" | format(external.audio.threshold) }}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="benchmark-note">
+                <strong>Nhận xét</strong>
+                <p>
+                    Tỷ lệ cảnh báo nhầm vẫn cao trên External Audio.
+                    Không phát hiện người nói trùng với dev-clean.
+                    Hai tập dữ liệu đều thuộc LibriSpeech.
+                </p>
+            </div>
+
+        </div>
+    </details>
+
+    <details class="benchmark-group">
+
+        <summary>Bốn biểu đồ External Benchmark</summary>
+
+        <div class="benchmark-body">
+
+            <div class="benchmark-figures external-figures">
+
+                {% for filename, caption in external.figures %}
+
+                <figure>
+                    <a href="{{ url_for('external_figure', filename=filename) }}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+
+                        <img src="{{ url_for('external_figure', filename=filename) }}"
+                             alt="{{ caption }}"
+                             loading="lazy">
+                    </a>
+
+                    <figcaption>{{ caption }}</figcaption>
+                </figure>
+
+                {% endfor %}
+
+            </div>
+        </div>
+    </details>
+
+    <div class="benchmark-note">
+        <strong>Giới hạn thực nghiệm - Cover Pilot</strong>
+
+        <p>
+            Chưa có External Stego nên chưa thể đánh giá đầy đủ
+            Recall, F1, Balanced Accuracy và ROC-AUC.
+            Kiểm tra fingerprint không chứng minh tính độc lập
+            hoàn toàn của nguồn ảnh. Resize cũng có thể làm
+            thay đổi phân bố đặc trưng.
+        </p>
+    </div>
+
+    {% else %}
+
+    <p>Chưa có dữ liệu External Evaluation.</p>
+
+    {% endif %}
+
+</section>
