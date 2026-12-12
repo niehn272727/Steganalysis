@@ -199,7 +199,8 @@ def load_metadata(metadata_path):
 # 3. RESOLVE IMAGE PATH
 # ==========================================
 
-def resolve_image_path(relative_path):
+def resolve_image_path(relative_path, data_root=None):
+    data_root = Path(DATA_DIR if data_root is None else data_root).resolve()
 
     relative_path = Path(relative_path)
 
@@ -209,11 +210,11 @@ def resolve_image_path(relative_path):
         )
 
     image_path = (
-        DATA_DIR / relative_path
+        data_root / relative_path
     ).resolve()
 
     if not image_path.is_relative_to(
-        DATA_DIR.resolve()
+        data_root
     ):
         raise ValueError(
             f"Path outside data directory: {image_path}"
@@ -231,7 +232,12 @@ def resolve_image_path(relative_path):
 # 4. FEATURE EXTRACTION
 # ==========================================
 
-def extract_features(df, feature_extractor="spam"):
+def extract_features(
+    df,
+    feature_extractor="spam",
+    data_root=None,
+    memmap_path=None,
+):
 
     spec = get_feature_spec(feature_extractor)
     dimension = spec["dimension"]
@@ -239,15 +245,23 @@ def extract_features(df, feature_extractor="spam"):
 
     total = len(df)
 
-    matrix = np.empty(
-        (total, dimension),
-        dtype=np.float32,
-    )
+    if memmap_path is None:
+        matrix = np.empty(
+            (total, dimension),
+            dtype=np.float32,
+        )
+    else:
+        matrix = np.lib.format.open_memmap(
+            memmap_path,
+            mode="w+",
+            dtype=np.float32,
+            shape=(total, dimension),
+        )
 
     extraction_times = []
 
     resolved_paths = [
-        resolve_image_path(file)
+        resolve_image_path(file, data_root=data_root)
         for file in df["file"]
     ]
 
@@ -310,6 +324,9 @@ def extract_features(df, feature_extractor="spam"):
         time.perf_counter() - start_total
     )
 
+    if isinstance(matrix, np.memmap):
+        matrix.flush()
+
     return matrix, extraction_times, total_time
 
 
@@ -356,7 +373,10 @@ def build_statistics(
             np.std(extraction_times)
         ),
         "all_features_finite": bool(
-            np.all(np.isfinite(matrix))
+            all(
+                np.isfinite(matrix[i:i + 256]).all()
+                for i in range(0, len(matrix), 256)
+            )
         ),
         "group_leakage_detected": False,
         "split_counts": {
@@ -401,7 +421,14 @@ def save_outputs(
         output_dir / f"{feature_extractor}_extraction_stats.json"
     )
 
-    np.save(features_path, matrix)
+    if (
+        isinstance(matrix, np.memmap)
+        and Path(matrix.filename).resolve()
+        == features_path.resolve()
+    ):
+        matrix.flush()
+    else:
+        np.save(features_path, matrix)
 
     df.to_csv(
         metadata_path,
@@ -463,6 +490,19 @@ def main():
         help="Select SPAM-686 or Full SRM",
     )
 
+    parser.add_argument(
+        "--data-root",
+        type=Path,
+        default=DATA_DIR,
+        help="Root directory for relative image paths",
+    )
+
+    parser.add_argument(
+        "--memmap",
+        action="store_true",
+        help="Store feature matrix on disk",
+    )
+
     args = parser.parse_args()
 
     spec = get_feature_spec(args.feature_extractor)
@@ -499,10 +539,27 @@ def main():
     print("\nSplit distribution:")
     print(df["split"].value_counts().to_string())
 
+    args.output.mkdir(parents=True, exist_ok=True)
+
+    memmap_path = None
+
+    if args.memmap:
+        memmap_path = (
+            args.output
+            / f"{args.feature_extractor}_features.partial.npy"
+        )
+
+        if memmap_path.exists() and not args.overwrite:
+            raise FileExistsError(
+                f"Incomplete extraction exists: {memmap_path}"
+            )
+
     matrix, times, total_time = (
         extract_features(
             df,
             feature_extractor=args.feature_extractor,
+            data_root=args.data_root,
+            memmap_path=memmap_path,
         )
     )
 
@@ -513,6 +570,26 @@ def main():
         total_time,
         feature_extractor=args.feature_extractor,
     )
+
+    if memmap_path is not None:
+        if not stats["all_features_finite"]:
+            raise ValueError("Non-finite feature matrix")
+
+        matrix.flush()
+        del matrix
+
+        final_path = (
+            args.output
+            / f"{args.feature_extractor}_features.npy"
+        )
+
+        memmap_path.replace(final_path)
+
+        matrix = np.load(
+            final_path,
+            mmap_mode="r+",
+            allow_pickle=False,
+        )
 
     save_outputs(
         args.output,
