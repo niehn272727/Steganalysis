@@ -502,3 +502,38 @@ Clean Clone su dung moi truong Python 3.14.2 hien co.
 Chua xac minh fresh installation tren moi truong doc lap.
 Khong dong nhat ket qua kiem thu voi Accuracy cua model.
 CNN va Audio cai tien se duoc tich hop khi san sang.
+
+## 19. Dong bo bieu do voi cau hinh trien khai V3
+
+### 19.1. Van de phat hien
+
+- Bieu do goc cua TV2 so sanh E0 va E5 cho ca SPAM va SRM.
+- System V3 trien khai SPAM E5 va SRM E3.
+- Cau hinh duoc chon dua tren Validation Balanced Accuracy.
+
+### 19.2. Giai phap
+
+- Tao module benchmarks/deployment_figures.py.
+- Doc so lieu truc tiep tu experiment_summary.csv.
+- Tao deployment_before_after.png.
+- Tao deployment_confusion_matrix.png.
+- Cap nhat inference/optimization_view.py.
+- Giu nguyen bieu do va ket qua goc cua TV2.
+- Khong thay doi model, threshold hoac du lieu.
+
+### 19.3. Ket qua
+
+- SPAM E0 -> E5: BA 53.70% -> 61.11%.
+- SRM E0 -> E3: BA 61.11% -> 67.59%.
+- Confusion Matrix khop cau hinh trien khai.
+- Dashboard hien thi du 6 bieu do.
+- Bon bieu do con lai the hien toan bo E0-E5.
+- Full Regression Test: 288/288 PASS.
+- Runtime: 31.55 seconds.
+- Dependency Check: PASS.
+- Git Diff Check: PASS.
+
+### 19.4. Tai tao bieu do
+
+    python -m benchmarks.deployment_figures
+

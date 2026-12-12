@@ -10,10 +10,10 @@ OPTIMIZATION_DIR = (
 )
 
 OPTIMIZATION_FIGURES = [
-    ("before_after_comparison.png", "So sánh trước và sau"),
+    ("deployment_before_after.png", "So sánh cấu hình triển khai"),
     ("bias_comparison.png", "Đánh giá thiên lệch phân loại"),
     ("classification_comparison.png", "Chỉ số phân loại"),
-    ("confusion_matrix_comparison.png", "Confusion Matrix"),
+    ("deployment_confusion_matrix.png", "Confusion Matrix triển khai"),
     ("training_time_comparison.png", "Thời gian huấn luyện"),
     ("validation_test_comparison.png", "Validation và Test"),
 ]
