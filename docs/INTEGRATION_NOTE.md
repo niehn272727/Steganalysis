@@ -360,3 +360,101 @@ Kiểm thử:
 - Checkpoint distribution: Pending.
 - Clean environment verification: Pending.
 - Final Pull Request: Pending.
+
+---
+
+## 17. Tích hợp Image ML Optimization V3
+
+### 17.1. Mục tiêu
+
+- Tích hợp các cấu hình cải tiến Image ML.
+- Giảm ảnh hưởng của mất cân bằng lớp Cover/Stego.
+- Giữ nguyên mô hình và kết quả Baseline V2.
+- Bổ sung giao diện so sánh thực nghiệm.
+
+### 17.2. Các bước tích hợp
+
+1. Kiểm tra branch feature/image-ml-optimization.
+2. Kiểm tra mã nguồn, model, config và kết quả E0-E5.
+3. Kiểm tra xung đột và merge vào feature/system-v3.
+4. Kiểm thử 12 cấu hình SPAM và SRM.
+5. Đối chiếu Validation/Test và kiểm tra group leakage.
+6. Chọn cấu hình theo Validation Balanced Accuracy.
+7. Bổ sung model vào Unified Inference Engine.
+8. Đồng bộ threshold và tên mô hình hiển thị.
+9. Tạo module inference/optimization_view.py.
+10. Kết nối dữ liệu Benchmark với Flask.
+11. Tạo templates/optimization.html.
+12. Tích hợp bảng so sánh và sáu biểu đồ thực nghiệm.
+13. Kiểm tra giao diện và upload ảnh.
+14. Đối chiếu kết quả inference với predictions.csv.
+15. Bổ sung regression test và chạy toàn bộ test.
+
+### 17.3. Cấu hình triển khai
+
+| Model ID | Configuration | Threshold |
+|---|---|---:|
+| spam_optimized | E5_balanced_ba | 0.5391827821731567 |
+| srm_optimized | E3_baseline_ba | 0.6550536155700684 |
+
+SPAM E5 sử dụng dữ liệu Train cân bằng và chọn
+threshold theo Balanced Accuracy.
+
+SRM E3 giữ phương pháp huấn luyện baseline và
+chọn threshold theo Balanced Accuracy.
+
+Hai cấu hình được chọn dựa trên Validation,
+không lựa chọn dựa trên kết quả Test.
+
+### 17.4. Kết quả thực nghiệm
+
+| Model | Baseline BA | Optimized BA |
+|---|---:|---:|
+| SPAM | 53.70% | 61.11% |
+| SRM | 61.11% | 67.59% |
+
+SPAM tăng 7.41 điểm phần trăm Balanced Accuracy.
+
+SRM tăng 6.48 điểm phần trăm Balanced Accuracy.
+
+Cả hai cấu hình giảm cảnh báo nhầm Cover,
+nhưng Recall giảm và số mẫu Stego bị bỏ sót tăng.
+
+### 17.5. Kiểm thử và nghiệm thu
+
+- 12/12 cấu hình thực nghiệm được kiểm tra.
+- 972/972 lượt dự đoán khớp nhãn đã lưu.
+- Sai lệch score tối đa: 2.97e-8.
+- SPAM Optimized qua Engine: 81/81 khớp.
+- SRM Optimized qua Engine: 81/81 khớp.
+- System Integration Test: 23/23.
+- V3 Regression Test: 26/26.
+- Full Project Test: 288/288.
+- Thời gian Full Test: 31.09 giây.
+- Kiểm tra dependencies: PASS.
+- Git diff check: PASS.
+- Kiểm tra tải 16 biểu đồ: PASS.
+
+Tỷ lệ khớp kết quả inference không phải Accuracy
+của mô hình trên nhãn thực tế.
+
+### 17.6. Các file tích hợp chính
+
+- inference/engine.py
+- inference/optimization_view.py
+- app.py
+- templates/index.html
+- templates/benchmark.html
+- templates/optimization.html
+- static/css/style.css
+- tests/test_system_integration.py
+- tests/test_system_v3.py
+
+### 17.7. Giới hạn
+
+- Kết quả Image ML thuộc thực nghiệm pilot.
+- Validation gồm 96 mẫu, Test gồm 81 mẫu.
+- Chưa đánh giá khả năng tổng quát trên dữ liệu ngoài.
+- CNN và Audio vẫn sử dụng cấu hình Baseline V2.
+- Không diễn giải Stego Score là tỷ lệ dữ liệu ẩn.
+- Cần kiểm tra khả năng tái lập trên môi trường mới.

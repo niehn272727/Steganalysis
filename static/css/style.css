@@ -1195,3 +1195,17 @@ select {
         max-height: 260px;
     }
 }
+
+/* Image ML Optimization V3 */
+.optimization-selected td {
+    background: rgba(34, 197, 94, 0.08);
+}
+
+.optimization-selected td:first-child {
+    color: #22c55e;
+    font-weight: 600;
+}
+
+.optimization-selected small {
+    font-size: 10px;
+}

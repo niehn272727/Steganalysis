@@ -82,14 +82,15 @@ def assert_error(response, message):
 
 def test_model_registry():
     assert set(MODEL_REGISTRY) == {
-        "spam", "srm", "cnn", "audio"
+        "spam", "srm", "cnn", "audio",
+        "spam_optimized", "srm_optimized"
     }
 
 
 def test_model_status():
     models = list_models()
 
-    assert len(models) == 4
+    assert len(models) == 6
 
     for model in models:
         assert model["available"] == (

@@ -25,6 +25,22 @@ MODEL_REGISTRY = {
             "models/image_ml_srm_pilot/srm_xgboost_config.json",
         ],
     },
+    "spam_optimized": {
+        "name": "SPAM-686 + XGBoost (E5 Optimized)",
+        "modality": "image",
+        "files": [
+            "models/image_ml_optimization/pilot/spam/E5_balanced_ba/spam_xgboost.json",
+            "models/image_ml_optimization/pilot/spam/E5_balanced_ba/spam_xgboost_config.json",
+        ],
+    },
+    "srm_optimized": {
+        "name": "Full SRM + XGBoost (E3 Optimized)",
+        "modality": "image",
+        "files": [
+            "models/image_ml_optimization/pilot/srm/E3_baseline_ba/srm_xgboost.json",
+            "models/image_ml_optimization/pilot/srm/E3_baseline_ba/srm_xgboost_config.json",
+        ],
+    },
     "cnn": {
         "name": "Yedroudj-Net",
         "modality": "image",
@@ -72,7 +88,7 @@ def list_models():
     return models
 
 
-@lru_cache(maxsize=4)
+@lru_cache(maxsize=6)
 def get_detector(model_id):
     missing = missing_files(model_id)
 
@@ -96,6 +112,18 @@ def get_detector(model_id):
         return ImageMLDetector(
             model_dir=ROOT_DIR / "models/image_ml_srm_pilot",
             feature_extractor="srm",
+            n_jobs=2,
+        )
+
+    if model_id in {"spam_optimized", "srm_optimized"}:
+        from models.predict_image_ml import ImageMLDetector
+
+        feature = "spam" if model_id == "spam_optimized" else "srm"
+        model_dir = ROOT_DIR / MODEL_REGISTRY[model_id]["files"][0]
+
+        return ImageMLDetector(
+            model_dir=model_dir.parent,
+            feature_extractor=feature,
             n_jobs=2,
         )
 
@@ -129,7 +157,17 @@ def predict_file(file_path, model_id) -> Prediction:
 
     detector = get_detector(model_id)
 
-    return detector.predict(str(file_path))
+    prediction = detector.predict(str(file_path))
+
+    if model_id in {"spam_optimized", "srm_optimized"}:
+        return Prediction(
+            label=prediction.label,
+            score=prediction.score,
+            model_name=MODEL_REGISTRY[model_id]["name"],
+            elapsed_sec=prediction.elapsed_sec,
+        )
+
+    return prediction
 
 
 def get_threshold(model_id):

@@ -8,6 +8,11 @@ from flask import Flask, render_template, request, send_from_directory, abort
 from werkzeug.utils import secure_filename
 
 from inference.preview import build_preview
+from inference.optimization_view import (
+    load_optimization,
+    OPTIMIZATION_DIR,
+    OPTIMIZATION_FIGURES,
+)
 from inference.benchmark_view import (
     load_benchmark, REPORT_DIR, FIGURES
 )
@@ -51,6 +56,30 @@ def benchmark_figure(filename):
 
     return send_from_directory(
         REPORT_DIR / "figures",
+        filename
+    )
+
+
+@app.context_processor
+def optimization_context():
+    try:
+        return {"optimization": load_optimization()}
+    except Exception:
+        app.logger.exception("Optimization loading failed")
+        return {"optimization": None}
+
+
+@app.route("/optimization/figures/<filename>")
+def optimization_figure(filename):
+    allowed = {
+        name for name, title in OPTIMIZATION_FIGURES
+    }
+
+    if filename not in allowed:
+        abort(404)
+
+    return send_from_directory(
+        OPTIMIZATION_DIR,
         filename
     )
 
