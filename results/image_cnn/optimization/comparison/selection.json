@@ -1,0 +1,19 @@
+{
+  "selection_criterion": "Validation Balanced Accuracy (tie-break: Validation ROC-AUC desc, Validation FPR asc)",
+  "selected_configuration": "E1_balanced_full_ba",
+  "run_name": "E1_balanced_full",
+  "balance_mode": "balanced",
+  "sampler_mode": "standard",
+  "threshold_metric": "balanced_accuracy",
+  "threshold": 0.5282148122787476,
+  "val_balanced_accuracy": 0.7333333333333334,
+  "val_roc_auc": 0.8390044444444443,
+  "val_fpr": 0.1926666666666666,
+  "val_specificity": 0.8073333333333333,
+  "val_recall": 0.6593333333333333,
+  "test_balanced_accuracy_reported": 0.7198333333333333,
+  "test_roc_auc_reported": 0.8261175555555555,
+  "test_fpr_reported": 0.2373333333333333,
+  "test_specificity_reported": 0.7626666666666667,
+  "test_recall_reported": 0.677
+}
