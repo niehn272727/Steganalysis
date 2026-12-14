@@ -1,0 +1,17 @@
+check,status,detail
+splits.csv khớp metadata 1-1,PASS,"50268 dòng splits, 50268 dòng metadata"
+[audio] mỗi group_id chỉ thuộc 1 tập,PASS,"40 nhóm, 0 nhóm bị tách"
+[audio] cover và các stego cùng cover_id nằm cùng tập,PASS,"5067 cover_id, 0 bị tách"
+[audio] không có nhóm chung giữa các tập,PASS,số nhóm trùng: 0
+[audio] mỗi cover_id đủ 4 phiên bản,PASS,0 cover_id thiếu/thừa
+[audio] tỷ lệ gần 70/15/15 (sai lệch < 2%),PASS,"train: 28 nhóm, 14224 mẫu (70.2%); val: 6 nhóm, 2984 mẫu (14.7%); test: 6 nhóm, 3060 mẫu (15.1%)"
+[audio] dấu vân tay tập val (mọi người phải ra cùng mã này),INFO,a08ebb53a63b66a5
+[audio] dấu vân tay tập test (mọi người phải ra cùng mã này),INFO,4ea948a7419d84ef
+[image] mỗi group_id chỉ thuộc 1 tập,PASS,"10000 nhóm, 0 nhóm bị tách"
+[image] cover và các stego cùng cover_id nằm cùng tập,PASS,"10000 cover_id, 0 bị tách"
+[image] không có nhóm chung giữa các tập,PASS,số nhóm trùng: 0
+[image] mỗi cover_id đủ 3 phiên bản,PASS,0 cover_id thiếu/thừa
+[image] tỷ lệ gần 70/15/15 (sai lệch < 2%),PASS,"train: 7000 nhóm, 21000 mẫu (70.0%); val: 1500 nhóm, 4500 mẫu (15.0%); test: 1500 nhóm, 4500 mẫu (15.0%)"
+[image] dấu vân tay tập val (mọi người phải ra cùng mã này),INFO,5b6e507997d5c54c
+[image] dấu vân tay tập test (mọi người phải ra cùng mã này),INFO,aa6f347819a45edb
+[audio] giới tính người nói theo tập,INFO,test: 3 nữ / 3 nam; train: 16 nữ / 12 nam; val: 1 nữ / 5 nam
