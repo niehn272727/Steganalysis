@@ -12,6 +12,7 @@ data/processed/*
 .env
 .venv/
 runs/
+
 # Image ML synthetic experiment artifacts
 models/image_ml_smoke/
 results/image_ml_smoke/
@@ -24,3 +25,13 @@ data/demo_samples/
 
 # External evaluation local datasets
 data/external/
+
+# Full SRM experiment artifacts
+models/image_ml_optimization/full/srm/E3_baseline_ba/srm_xgboost.json
+results/image_ml_optimization/full/srm/*/dataset_splits.csv
+results/image_ml_optimization/full/srm/*/*.png
+results/image_ml_optimization/full/srm/logs/
+
+# Temporary SRM test files
+/cover_test.pgm
+/stego_test.pgm

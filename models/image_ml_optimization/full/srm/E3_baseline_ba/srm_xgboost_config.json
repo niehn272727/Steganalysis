@@ -1,0 +1,99 @@
+{
+    "model_name": "Full SRM + XGBoost",
+    "modality": "image",
+    "classifier": "XGBClassifier",
+    "feature_extractor": "Full SRM",
+    "feature_backend": "Sealwatch",
+    "feature_dimension": 34671,
+    "feature_dtype": "float32",
+    "srm_qs": [
+        [
+            1,
+            2
+        ],
+        [
+            1,
+            1.5,
+            2
+        ],
+        [
+            1,
+            1.5,
+            2
+        ],
+        [
+            1,
+            1.5,
+            2
+        ],
+        [
+            1,
+            1.5,
+            2
+        ]
+    ],
+    "srm_directional": true,
+    "srm_num_submodels": 106,
+    "label_mapping": {
+        "cover": 0,
+        "stego": 1
+    },
+    "classification_threshold": 0.6683765053749084,
+    "threshold_selection": "maximum validation balanced accuracy",
+    "balance_mode": "baseline",
+    "scale_pos_weight": 1.0,
+    "train_class_counts": {
+        "cover": 7000,
+        "stego": 14000
+    },
+    "best_iteration": 999,
+    "random_state": 42,
+    "xgboost_parameters": {
+        "objective": "binary:logistic",
+        "n_estimators": 1000,
+        "max_depth": 4,
+        "learning_rate": 0.03,
+        "subsample": 0.8,
+        "colsample_bytree": 0.8,
+        "eval_metric": "logloss",
+        "early_stopping_rounds": 50,
+        "tree_method": "hist",
+        "device": "cpu",
+        "random_state": 42,
+        "n_jobs": 2,
+        "scale_pos_weight": 1.0
+    },
+    "library_versions": {
+        "numpy": "2.4.6",
+        "pandas": "3.1.2",
+        "scikit_learn": "1.9.1",
+        "xgboost": "3.2.0",
+        "sealwatch": "2026.6",
+        "pillow": "13.0.0"
+    },
+    "dataset_sizes": {
+        "train": 21000,
+        "val": 4500,
+        "test": 4500
+    },
+    "references": {
+        "srm": "10.1109/TIFS.2012.2190402",
+        "sealwatch": "https://github.com/uibk-uncover/sealwatch",
+        "xgboost": "https://xgboost.readthedocs.io/"
+    },
+    "training_backend": "xgb.train",
+    "data_backend": "DMatrix External Memory",
+    "smoke_test": false,
+    "source_metadata_sha256": "60b237c9d52f25d76fc854266f6b2ff859346cd2235a8d79e683ddbe2b9b94ba",
+    "checkpoint_manifest_sha256": "d10cb82ae44d70b0537e4ef26fa10c76ba52b0314375b635a3c75fa2d504c6ac",
+    "external_memory_parameters": {
+        "max_bin": 64,
+        "max_cached_hist_node": 2,
+        "cache_location": "/tmp"
+    },
+    "threshold_metric": "balanced_accuracy",
+    "experiment": "E3_baseline_ba",
+    "model_reused_from": "E0_baseline_f1",
+    "training_reused": true,
+    "retraining_performed": false
+}
