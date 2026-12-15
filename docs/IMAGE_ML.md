@@ -8,9 +8,9 @@
 >
 > **Responsibility:** TV2
 >
-> **Updated:** 03/12/2026
+> **Updated:** 16/12/2026
 >
-> **Status:** Pilot implementation and benchmark completed.
+> **Status:** Pilot benchmark and Full Dataset SPAM/SRM XGBoost experiments completed. System integration and cross-model evaluation are in progress.
 
 
 ## 1. Tổng quan và mục tiêu nghiên cứu
@@ -52,7 +52,7 @@ Module tập trung vào ảnh grayscale 8-bit và hai thuật toán nhúng thíc
 
 Bài toán nghiên cứu là phát hiện sự tồn tại của dữ liệu nhúng, không phải khôi phục nội dung thông điệp bí mật.
 
-Phiên bản hiện tại đã hoàn thành thực nghiệm trên bộ Pilot gồm 600 ảnh. Thực nghiệm trên toàn bộ dataset 30.000 ảnh chưa hoàn thành.
+Module đã hoàn thành thực nghiệm Pilot gồm 600 ảnh và các thí nghiệm SPAM-686, Full SRM kết hợp XGBoost trên Full Dataset gồm 30.000 ảnh. Các kết quả Full Dataset được lưu riêng theo experiment E0–E5 của SPAM và E0–E3 của SRM. Giai đoạn tiếp theo tập trung vào tích hợp, kiểm chứng inference end-to-end và đánh giá chéo trong hệ thống StegaDetect.
 
 ## 2. Cơ sở khoa học và công trình liên quan
 
@@ -3120,17 +3120,13 @@ SPAM có ưu thế về chi phí tính toán nhưng khả năng phân biệt hai
 
 Việc lựa chọn mô hình cần xem xét đồng thời chất lượng phân loại, tỷ lệ báo động sai và yêu cầu tài nguyên.
 
-### 15.3. Hạn chế về quy mô dữ liệu
+### 15.3. Phạm vi và giới hạn kết luận
 
-Pilot Dataset chỉ gồm 600 ảnh thuộc 200 nhóm ảnh nguồn.
+Module đã có kết quả Pilot trên 600 ảnh và thực nghiệm Full Dataset trên 30.000 ảnh. Tuy nhiên, các kết quả này chỉ phản ánh dataset hiện tại với ảnh grayscale PGM 256 x 256, hai phương pháp nhúng WOW và S-UNIWARD, payload 0.4 bpp.
 
-Tập Test chỉ gồm 81 ảnh thuộc 27 nhóm ảnh nguồn.
+Việc mở rộng số lượng ảnh giúp đánh giá ổn định hơn so với Pilot, nhưng chưa đủ để khẳng định khả năng tổng quát hóa sang nguồn ảnh, payload hoặc thuật toán nhúng khác.
 
-Quy mô này chưa đủ để đưa ra kết luận tổng quát về khả năng phát hiện ẩn mã trong thực tế.
-
-Đặc biệt, Full SRM có 34671 chiều đặc trưng trong khi tập Train chỉ gồm 423 ảnh.
-
-Sự chênh lệch giữa số chiều đặc trưng và số lượng mẫu có thể làm tăng nguy cơ overfitting.
+Các thí nghiệm E0–E5 của SPAM và E0–E3 của SRM sử dụng những mục tiêu lựa chọn ngưỡng khác nhau; vì vậy cần nêu rõ tiêu chí F1 hoặc Balanced Accuracy khi so sánh kết quả.
 
 ### 15.4. Hạn chế về tỷ lệ báo động sai
 
@@ -3237,11 +3233,11 @@ Tuy nhiên:
 - Chưa đo hiệu năng lặp lại trong môi trường được kiểm soát đầy đủ.
 - Chưa so sánh với các bộ phân loại khác như Random Forest, SVM hoặc Ensemble Classifier.
 
-Vì vậy, kết quả hiện tại được xem là benchmark baseline trên Pilot Dataset.
+Vì vậy, các kết quả Pilot chỉ được xem là benchmark ban đầu, chưa đủ cơ sở để đưa ra kết luận tổng quát.
 
-### 15.10. Hạn chế về tài nguyên Full Dataset
+### 15.10. Tài nguyên và xử lý Full Dataset
 
-Full Dataset dự kiến gồm 30000 ảnh.
+Full Dataset gồm 30000 ảnh và đã được sử dụng trong các thí nghiệm SPAM-686 và Full SRM. Dung lượng ma trận đặc trưng float32 được tính:
 
 Dung lượng ma trận đặc trưng float32 được tính:
 
@@ -3275,9 +3271,7 @@ Dung lượng trên chưa bao gồm:
 
 Môi trường Codespaces tại thời điểm kiểm tra có khoảng 7.8 GiB RAM và khoảng 4.6 GB dung lượng đĩa còn trống theo số liệu đã ghi nhận.
 
-Pipeline Full SRM hiện tại có nguy cơ vượt giới hạn tài nguyên khi xử lý toàn bộ dataset.
-
-Cần kiểm tra lại tài nguyên thực tế trước khi chạy Full Dataset.
+Do ma trận Full SRM có kích thước lớn, quá trình huấn luyện được thực hiện bằng cơ chế External Memory để hạn chế nhu cầu nạp toàn bộ dữ liệu vào RAM. Các lần chạy cần theo dõi dung lượng đĩa tạm và khả năng tiếp tục từ checkpoint.
 
 ### 15.11. Hướng tối ưu tài nguyên
 
@@ -3290,7 +3284,7 @@ Các phương án cần nghiên cứu:
 - Sử dụng môi trường có RAM và dung lượng đĩa lớn hơn.
 - Đánh giá khả năng giảm chiều đặc trưng nếu phù hợp.
 
-Các phương án trên chưa được xác nhận là đã triển khai trong phiên bản hiện tại.
+Trong thực nghiệm Full SRM, nhóm đã sử dụng XGBoost External Memory và cơ chế checkpoint/resume. Các phương án giảm chiều đặc trưng hoặc thay đổi biểu diễn dữ liệu vẫn cần được đánh giá riêng trước khi áp dụng.
 
 Mọi phương pháp giảm chiều hoặc biến đổi đặc trưng có tham số học từ dữ liệu phải được fit trên Train để hạn chế Data Leakage.
 
@@ -3304,26 +3298,172 @@ Mọi phương pháp giảm chiều hoặc biến đổi đặc trưng có tham 
 | 4 | Kiểm thử inference | Completed |
 | 5 | Bàn giao model artifacts và API | Pending |
 | 6 | Tích hợp vào StegaDetect | Pending |
-| 7 | Huấn luyện trên Full Dataset | Pending |
+| 7 | Huấn luyện SPAM và Full SRM trên Full Dataset | Completed |
 | 8 | So sánh với Image CNN | Pending |
 | 9 | Phân tích và tối ưu ngưỡng | Pending |
 | 10 | Đánh giá khả năng tổng quát hóa | Pending |
 
-Trạng thái Completed chỉ áp dụng cho những công việc đã có kết quả thực tế trong phạm vi Pilot.
+Trạng thái Completed áp dụng cho các thí nghiệm đã có artifact và kết quả tương ứng. Việc tích hợp end-to-end vào toàn bộ hệ thống StegaDetect và đánh giá chéo với Image CNN vẫn đang chờ hoàn tất.
 
 ### 15.13. Kết luận module
 
-Module Image Machine Learning đã xây dựng thành công hai pipeline phát hiện ẩn mã dựa trên đặc trưng thống kê và XGBoost.
+Module Image Machine Learning đã xây dựng hai pipeline phát hiện ẩn mã dựa trên SPAM-686 và Full SRM kết hợp XGBoost. Ngoài benchmark Pilot, nhóm đã hoàn thành các thí nghiệm trên Full Dataset 30.000 ảnh với nhiều cấu hình lựa chọn ngưỡng và xử lý mất cân bằng lớp.
 
-Kết quả Pilot cho thấy Full SRM có lợi thế về khả năng phân biệt Cover và Stego trên tập Test, trong khi SPAM-686 có lợi thế về chi phí tính toán.
+Kết quả Full Dataset cho thấy Full SRM có hiệu quả phân loại tổng thể tốt hơn SPAM trong các cấu hình Balanced Accuracy được báo cáo, nhưng chi phí huấn luyện cao hơn đáng kể. SPAM có ưu thế về tốc độ và tài nguyên, trong khi hiệu quả phát hiện phụ thuộc rõ rệt vào tiêu chí chọn ngưỡng.
 
-Cả hai mô hình vẫn còn hạn chế về tỷ lệ báo động sai và chưa được đánh giá đầy đủ trên toàn bộ dataset.
+Các kết quả là bằng chứng thực nghiệm trên dataset và cấu hình hiện tại, chưa chứng minh khả năng tổng quát hóa trên mọi nguồn ảnh hoặc thuật toán nhúng. Công việc tiếp theo là hoàn thiện tích hợp, kiểm thử end-to-end và so sánh với phương pháp học sâu.
 
-Các kết quả hiện tại tạo nền tảng cho việc tích hợp hệ thống, mở rộng thực nghiệm và so sánh với phương pháp học sâu trong đề tài StegaDetect.
+## 16. Kết quả thực nghiệm trên Full Dataset
 
-## 16. Tài liệu tham khảo
+### 16.1. Thiết kế thực nghiệm
 
-### 16.1. Công trình nghiên cứu nền tảng
+Full Dataset gồm 30.000 ảnh, được chia theo metadata có sẵn:
+
+| Split | Cover | Stego (WOW + S-UNIWARD) | Total |
+|---|---:|---:|---:|
+| Train | 7000 | 14000 | 21000 |
+| Validation | 1500 | 3000 | 4500 |
+| Test | 1500 | 3000 | 4500 |
+| Total | 10000 | 20000 | 30000 |
+
+Hai pipeline được thực hiện độc lập:
+
+| Pipeline | Feature dimension | Classifier |
+|---|---:|---|
+| SPAM-686 | 686 | XGBoost |
+| Full SRM | 34671 | XGBoost |
+
+Các experiment SPAM E0–E5 và SRM E0–E3 khảo sát những cách xử lý mất cân bằng lớp và tiêu chí lựa chọn ngưỡng khác nhau. Ngưỡng được chọn trên Validation; Test chỉ dùng để đánh giá cuối cùng.
+
+### 16.2. Cấu hình huấn luyện và xử lý tài nguyên
+
+Cấu hình XGBoost cơ sở:
+
+| Parameter | Value |
+|---|---:|
+| n_estimators | 1000 |
+| max_depth | 4 |
+| learning_rate | 0.03 |
+| subsample | 0.8 |
+| colsample_bytree | 0.8 |
+| eval_metric | logloss |
+| early_stopping_rounds | 50 |
+| tree_method | hist |
+| random_state | 42 |
+| n_jobs | 2 |
+
+Full SRM có 34.671 đặc trưng trên mỗi ảnh. Để xử lý ma trận lớn, pipeline sử dụng XGBoost External Memory thông qua `xgb.train` và `DMatrix` external-memory. Cấu hình thực nghiệm sử dụng `max_bin=64`, `max_cached_hist_node=2` và cache tại `/tmp`. Cơ chế checkpoint/resume hỗ trợ tiếp tục các lần chạy dài khi cần.
+
+Các thành phần triển khai liên quan gồm:
+
+```text
+features/extract_srm_checkpoint.py
+models/srm_external_data.py
+models/train_srm_external.py
+```
+
+### 16.3. Kết quả SPAM-686 trên Full Dataset
+
+SPAM được chạy với sáu cấu hình E0–E5. Các chỉ số dưới đây được tính trên Test:
+
+| Experiment | Accuracy | Precision | Recall | F1 | ROC-AUC | FPR | FNR | Balanced Accuracy | Detection Error |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| E0 – Baseline F1 | 0.7271 | 0.7157 | 0.9800 | 0.8272 | 0.7365 | 0.7787 | 0.0200 | 0.6007 | 0.3993 |
+| E1 – Weighted F1 | 0.7278 | 0.7169 | 0.9777 | 0.8272 | 0.7349 | 0.7720 | 0.0223 | 0.6028 | 0.3972 |
+| E2 – Balanced F1 | 0.7318 | 0.7216 | 0.9730 | 0.8287 | 0.7339 | 0.7507 | 0.0270 | 0.6112 | 0.3888 |
+| E3 – Baseline BA | 0.6558 | 0.7824 | 0.6700 | 0.7219 | 0.7365 | 0.3727 | 0.3300 | 0.6487 | 0.3513 |
+| E4 – Weighted BA | 0.6387 | 0.7928 | 0.6200 | 0.6958 | 0.7349 | 0.3240 | 0.3800 | 0.6480 | 0.3520 |
+| E5 – Balanced BA | 0.6622 | 0.7788 | 0.6890 | 0.7312 | 0.7339 | 0.3913 | 0.3110 | 0.6488 | 0.3512 |
+
+Ngưỡng phân loại được chọn trên Validation:
+
+| Experiment | Threshold | Class weighting / sampling |
+|---|---:|---|
+| E0 | 0.499026 | Baseline, scale_pos_weight = 1.0 |
+| E1 | 0.367980 | Weighted, scale_pos_weight = 0.5 |
+| E2 | 0.358432 | Balanced training subset: 7000 Cover + 7000 Stego |
+| E3 | 0.668697 | Baseline |
+| E4 | 0.520933 | Weighted, scale_pos_weight = 0.5 |
+| E5 | 0.494965 | Balanced training subset: 7000 Cover + 7000 Stego |
+
+Thời gian huấn luyện SPAM:
+
+| Experiment | Training time (seconds) |
+|---|---:|
+| E0 | 72.92 |
+| E1 | 71.88 |
+| E2 | 61.16 |
+| E3 | 72.54 |
+| E4 | 71.52 |
+| E5 | 61.03 |
+
+Các experiment tối ưu F1 có Recall cao nhưng FPR lớn. Khi chuyển sang lựa chọn ngưỡng theo Balanced Accuracy, FPR giảm đáng kể, đổi lại Recall giảm. Đây là sự đánh đổi giữa phát hiện Stego và hạn chế báo động nhầm ảnh Cover.
+
+### 16.4. Kết quả Full SRM trên Full Dataset
+
+Full SRM được chạy với bốn experiment E0–E3:
+
+| Experiment | Accuracy | Precision | Recall | F1 | ROC-AUC | FPR | FNR | Balanced Accuracy | Detection Error |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| E0 – Baseline F1 | 0.7982 | 0.7909 | 0.9480 | 0.8623 | 0.8582 | 0.5013 | 0.0520 | 0.7233 | 0.2767 |
+| E1 – Balanced F1 | 0.7931 | 0.7742 | 0.9737 | 0.8625 | 0.8508 | 0.5680 | 0.0263 | 0.7028 | 0.2972 |
+| E2 – Weighted F1 | 0.7944 | 0.7776 | 0.9687 | 0.8627 | 0.8569 | 0.5540 | 0.0313 | 0.7073 | 0.2927 |
+| E3 – Baseline BA | 0.7624 | 0.8494 | 0.7823 | 0.8145 | 0.8582 | 0.2773 | 0.2177 | 0.7525 | 0.2475 |
+
+Ngưỡng phân loại được chọn trên Validation:
+
+| Experiment | Threshold | Ghi chú |
+|---|---:|---|
+| E0 | 0.558147 | Baseline, tối ưu F1 |
+| E1 | 0.338901 | Balanced, tối ưu F1 |
+| E2 | 0.387493 | Weighted, tối ưu F1 |
+| E3 | 0.668377 | Baseline, tối ưu Balanced Accuracy |
+
+E3 sử dụng lại mô hình đã huấn luyện ở E0 (`training_reused=true`, `retraining_performed=false`); experiment này chỉ lựa chọn ngưỡng mới theo Balanced Accuracy trên Validation, không huấn luyện lại mô hình.
+
+Thời gian huấn luyện các mô hình SRM:
+
+| Experiment | Training time (seconds) |
+|---|---:|
+| E0 | 15914.67 |
+| E1 | 10623.42 |
+| E2 | 14203.65 |
+| E3 | Không huấn luyện lại, dùng model E0 |
+
+### 16.5. So sánh cấu hình Balanced Accuracy
+
+Để so sánh khả năng cân bằng giữa hai lớp, có thể đối chiếu SPAM E3 và SRM E3, là các cấu hình baseline lựa chọn ngưỡng theo Balanced Accuracy:
+
+| Metric | SPAM E3 | Full SRM E3 |
+|---|---:|---:|
+| Accuracy | 0.6558 | 0.7624 |
+| Precision | 0.7824 | 0.8494 |
+| Recall | 0.6700 | 0.7823 |
+| F1-score | 0.7219 | 0.8145 |
+| ROC-AUC | 0.7365 | 0.8582 |
+| FPR | 0.3727 | 0.2773 |
+| FNR | 0.3300 | 0.2177 |
+| Balanced Accuracy | 0.6487 | 0.7525 |
+| Detection Error | 0.3513 | 0.2475 |
+
+Trong cặp cấu hình này, Full SRM có Balanced Accuracy cao hơn 0.1038 và Detection Error thấp hơn 0.1038. Tuy nhiên, thời gian huấn luyện SRM E0 là 15914.67 giây, trong khi SPAM E3 mất 72.54 giây. SRM E3 dùng lại mô hình E0 nên không phát sinh lần huấn luyện mới.
+
+### 16.6. Nhận xét và giới hạn diễn giải
+
+- Full SRM đạt ROC-AUC và Balanced Accuracy cao hơn SPAM trong các cấu hình được báo cáo, nhưng cần nhiều tài nguyên và thời gian huấn luyện hơn.
+- Các experiment tối ưu F1 thường ưu tiên Recall lớp Stego, đồng thời có thể làm tăng FPR.
+- Các experiment tối ưu Balanced Accuracy tạo sự cân bằng tốt hơn giữa TPR và TNR, nhưng không nhất thiết đạt F1 cao nhất.
+- Không nên so sánh trực tiếp các experiment có mục tiêu lựa chọn ngưỡng khác nhau mà không nêu rõ tiêu chí.
+- Kết quả là benchmark trên dataset 30.000 ảnh và cấu hình hiện tại; chưa phải bằng chứng tổng quát cho mọi dataset, payload hoặc thuật toán nhúng.
+
+### 16.7. Vị trí lưu artifact
+
+Model artifacts, configuration, metrics, predictions và training history được lưu theo từng experiment trong các thư mục Full Dataset, tách riêng cho SPAM và SRM. Dataset gốc và các ma trận đặc trưng dung lượng lớn được quản lý cục bộ, không mặc định đưa toàn bộ lên Git repository.
+
+## 17. Tài liệu tham khảo
+
+
+### 17.1. Công trình nghiên cứu nền tảng
 
 [1] T. Pevny, P. Bas, and J. Fridrich, "Steganalysis by Subtractive Pixel Adjacency Matrix," IEEE Transactions on Information Forensics and Security, vol. 5, no. 2, pp. 215-224, 2010.
 
@@ -3341,7 +3481,7 @@ https://dde.binghamton.edu/kodovsky/pdf/TIFS2012-SRM.pdf
 
 DOI: https://doi.org/10.1145/2939672.2939785
 
-### 16.2. Thư viện và tài liệu kỹ thuật
+### 17.2. Thư viện và tài liệu kỹ thuật
 
 [4] Sealwatch, Steganalysis Feature Extraction Library.
 
@@ -3371,7 +3511,7 @@ https://pillow.readthedocs.io/
 
 https://docs.pytest.org/
 
-### 16.3. Nguồn dữ liệu
+### 17.3. Nguồn dữ liệu
 
 [11] Zenodo Dataset, Record 4884116.
 
@@ -3387,7 +3527,7 @@ https://dde.binghamton.edu/download/
 
 https://github.com/scikit-image/scikit-image
 
-### 16.4. Artifact thực nghiệm nội bộ
+### 17.4. Artifact thực nghiệm nội bộ
 
 Các nguồn số liệu thực nghiệm của module:
 
