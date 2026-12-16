@@ -1,0 +1,12 @@
+{
+  "model_id": "audio_optimized",
+  "threshold": 0.5009183883666992,
+  "total_samples": 3060,
+  "score_matches": 3060,
+  "label_matches": 3060,
+  "max_score_difference": 6.968078614111306e-08,
+  "mean_inference_ms": 17.08776668137074,
+  "p95_inference_ms": 27.98410709997368,
+  "total_time_sec": 81.16406026499999,
+  "status": "PASS"
+}

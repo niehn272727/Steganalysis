@@ -715,3 +715,97 @@ CNN va Audio cai tien se duoc tich hop khi san sang.
 - Can bo sung External Stego va mo rong kich thuoc mau.
 - Can lap lai benchmark de xac nhan do on dinh cua latency.
 - Chua kiem tra giao dien tren thiet bi di dong.
+
+## 22. Final Integration - Audio Stage 3
+
+### 22.1. Merge and code review
+
+- Branch: feature/system-final.
+- Audio merge commit: fba4339.
+- Merge completed without conflicts.
+- Reviewed AudioDetector, model configuration,
+  experiment results and verification script.
+- Audio optimization unit tests: 12/12 PASS.
+
+### 22.2. Model integration
+
+- Preserved the original Audio XGBoost baseline.
+- Added audio_optimized to the Unified Inference Engine.
+- Selected experiment: E4_weighted_ba.
+- Selection criterion: validation balanced accuracy.
+- Training samples: 14224.
+- Validation samples: 2984.
+- Test samples: 3060.
+- Scale pos weight: 0.3333333333333333.
+- Classification threshold: 0.5009183883666992.
+- Both audio configurations use 32 features.
+- Model registry: 7 available configurations.
+- No model retraining or threshold adjustment.
+
+### 22.3. Evaluation results
+
+| Metric | Audio baseline E1 | Audio E4 |
+|---|---:|---:|
+| Accuracy | 74.41% | 53.30% |
+| Precision | 75.71% | 75.87% |
+| Recall | 96.99% | 55.34% |
+| F1-score | 85.04% | 64.00% |
+| Specificity | 6.67% | 47.19% |
+| Balanced Accuracy | 51.83% | 51.26% |
+| False Positive Rate | 93.33% | 52.81% |
+| ROC-AUC | 0.5136 | 0.5136 |
+
+E4 reduces false positives by 310 samples and
+40.52 percentage points in FPR.
+
+However, recall decreases by 41.66 percentage
+points and test balanced accuracy decreases
+by approximately 0.57 percentage points.
+
+Both configurations are preserved for comparison.
+E4 is not considered universally superior.
+
+### 22.4. Independent inference verification
+
+- Verification through Unified Inference Engine.
+- Official test samples: 3060.
+- Missing files: 0.
+- Score matches: 3060/3060.
+- Label matches: 3060/3060.
+- Score tolerance: 1e-6.
+- Maximum score difference: 6.968078614111306e-08.
+- Mean inference time: 17.09 ms.
+- P95 inference time: 27.98 ms.
+- Total verification time: 81.16 seconds.
+- Status: PASS.
+
+Prediction consistency is not classification accuracy.
+
+### 22.5. Regression testing
+
+- Updated two existing registry tests.
+- Added five Audio E4 integration tests.
+- Targeted tests: 40/40 PASS.
+- Full regression tests: 337/337 PASS.
+- Regression duration: 30.32 seconds.
+- Dependency check: PASS.
+- Git diff check: PASS.
+
+### 22.6. Evidence
+
+- inference/engine.py
+- benchmarks/verify_audio_final.py
+- tests/test_audio_final.py
+- tests/test_system_integration.py
+- models/audio_optimization/E4_weighted_ba/
+- results/tables/audio/optimization/
+- results/final_integration/audio/summary.json
+- results/final_integration/audio/inference_consistency.csv
+
+### 22.7. Remaining work
+
+- Update the final dashboard for Audio E4.
+- Evaluate Audio E4 on external samples.
+- Include Audio E4 in the final system benchmark.
+- Update Chapter 5 with final evaluation results.
+- Improve audio discrimination beyond near-random AUC.

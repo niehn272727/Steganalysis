@@ -49,6 +49,14 @@ MODEL_REGISTRY = {
             "models/image_cnn/yedroudj_config.json",
         ],
     },
+    "audio_optimized": {
+        "name": "Audio XGBoost (E4 Optimized)",
+        "modality": "audio",
+        "files": [
+            "models/audio_optimization/E4_weighted_ba/audio_xgboost.json",
+            "models/audio_optimization/E4_weighted_ba/audio_config.json",
+        ],
+    },
     "audio": {
         "name": "Audio XGBoost",
         "modality": "audio",
@@ -88,7 +96,7 @@ def list_models():
     return models
 
 
-@lru_cache(maxsize=6)
+@lru_cache(maxsize=7)
 def get_detector(model_id):
     missing = missing_files(model_id)
 
@@ -135,6 +143,16 @@ def get_detector(model_id):
             device="cpu",
         )
 
+    if model_id == "audio_optimized":
+        from inference.audio_detector import AudioDetector
+
+        files = MODEL_REGISTRY[model_id]["files"]
+
+        return AudioDetector(
+            model_path=ROOT_DIR / files[0],
+            config_path=ROOT_DIR / files[1],
+        )
+
     if model_id == "audio":
         from inference.audio_detector import AudioDetector
 
@@ -159,7 +177,11 @@ def predict_file(file_path, model_id) -> Prediction:
 
     prediction = detector.predict(str(file_path))
 
-    if model_id in {"spam_optimized", "srm_optimized"}:
+    if model_id in {
+        "spam_optimized",
+        "srm_optimized",
+        "audio_optimized",
+    }:
         return Prediction(
             label=prediction.label,
             score=prediction.score,
