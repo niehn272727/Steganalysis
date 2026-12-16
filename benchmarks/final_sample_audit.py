@@ -223,7 +223,7 @@ def main():
         "w", encoding="utf-8", newline=""
     ) as f:
         writer = csv.DictWriter(
-            f, fieldnames=list(audit[0])
+            f, fieldnames=list(audit[0]), lineterminator="\n"
         )
         writer.writeheader()
         writer.writerows(audit)

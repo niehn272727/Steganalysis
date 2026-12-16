@@ -1643,4 +1643,3 @@ are complete for the currently available artifacts.
 
 Overall evaluation status remains PARTIAL because CNN Full
 integrated inference and External Stego evaluation are pending.
-
