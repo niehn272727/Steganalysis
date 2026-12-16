@@ -809,3 +809,141 @@ Prediction consistency is not classification accuracy.
 - Include Audio E4 in the final system benchmark.
 - Update Chapter 5 with final evaluation results.
 - Improve audio discrimination beyond near-random AUC.
+
+---
+
+## 23. Stage 3 - Full Image ML Integration
+
+### 23.1. Kiểm tra sản phẩm bàn giao
+
+- Kiểm tra mã nguồn, checkpoint, config và kết quả thực nghiệm của TV2.
+- Full SPAM có 6 thực nghiệm E0-E5.
+- Full SRM có 4 thực nghiệm E0-E3.
+- Sản phẩm TV2 đã được merge vào main trước khi tích hợp.
+- Không merge lại hoặc huấn luyện lại mô hình.
+
+### 23.2. Lựa chọn cấu hình triển khai
+
+Lựa chọn dựa trên Validation Balanced Accuracy,
+không lựa chọn dựa trên kết quả tập Test.
+
+| Model | Configuration | Features | Threshold |
+|---|---|---:|---:|
+| SPAM Full | E3_baseline_ba | 686 | 0.6686973571777344 |
+| SRM Full | E3_baseline_ba | 34671 | 0.6683765053749084 |
+
+- SPAM E3 có Validation BA đạt 65.65%.
+- SRM E3 có Validation BA đạt 75.08%.
+- SRM E3 tái sử dụng checkpoint E0 và config E3.
+- Không sao chép checkpoint hoặc thay đổi trọng số.
+
+### 23.3. Quy trình tích hợp
+
+1. Kiểm tra constructor của ImageMLDetector.
+2. Bổ sung tham số model_path và config_path.
+3. Giữ tương thích với các mô hình Pilot.
+4. Bổ sung spam_full và srm_full vào MODEL_REGISTRY.
+5. Cập nhật detector cache từ 7 lên 9.
+6. Kết nối checkpoint và config tương ứng.
+7. Kiểm tra feature dimension và best iteration.
+8. Kiểm tra threshold của từng mô hình.
+9. Kiểm tra khả năng load model.
+10. Xác minh dự đoán thông qua predict_file.
+
+Kết quả: 9/9 cấu hình Available, không thiếu file.
+
+### 23.4. Xác minh dữ liệu kiểm thử
+
+Kết hợp splits.csv và image_metadata.csv theo
+sample_id và group_id để xây dựng tập Test chính thức.
+
+- Test samples: 4500.
+- Group IDs: 1500.
+- Cover: 1500.
+- Stego: 3000.
+- Duplicate sample IDs: 0.
+- Missing files: 0.
+- Sample ID consistency: PASS.
+- Group ID consistency: PASS.
+- Label consistency: PASS.
+- File path consistency: PASS.
+
+SPAM Full và SRM Full sử dụng cùng tập Test chính thức.
+
+### 23.5. Kết quả thực nghiệm của TV2
+
+| Metric | SPAM Full E0 | SPAM Full E3 | SRM Full E0 | SRM Full E3 |
+|---|---:|---:|---:|---:|
+| Balanced Accuracy (%) | 60.07 | 64.87 | 72.33 | 75.25 |
+| FPR (%) | 77.87 | 37.27 | 50.13 | 27.73 |
+| Recall (%) | 98.00 | 67.00 | 94.80 | 78.23 |
+
+SPAM E3 tăng Balanced Accuracy khoảng 4.80 điểm
+phần trăm và giảm FPR 40.60 điểm phần trăm.
+
+SRM E3 tăng Balanced Accuracy khoảng 2.92 điểm
+phần trăm và giảm FPR 22.40 điểm phần trăm.
+
+Việc giảm cảnh báo nhầm đi kèm sự suy giảm Recall.
+Do đó, không kết luận mô hình tối ưu tốt hơn trên
+mọi chỉ số đánh giá.
+
+### 23.6. Independent Inference Consistency
+
+TV5 thực hiện xác minh độc lập thông qua Unified
+Inference Engine trên toàn bộ 4500 mẫu Test của
+mỗi mô hình.
+
+| Metric | SPAM Full E3 | SRM Full E3 |
+|---|---:|---:|
+| Total samples | 4500 | 4500 |
+| Score matches | 4500 | 4500 |
+| Label matches | 4500 | 4500 |
+| Max score difference | 2.979812618875144e-08 | 2.979812618875144e-08 |
+| Mean inference (ms) | 2.12 | 60.36 |
+| Median inference (ms) | 1.66 | 57.12 |
+| P95 inference (ms) | 4.23 | 78.55 |
+| Total time (s) | 166.03 | 279.89 |
+| Status | PASS | PASS |
+
+- Score tolerance: 1e-6.
+- Total verified predictions: 9000/9000.
+- Score consistency: 100%.
+- Label consistency: 100%.
+
+Consistency không đồng nghĩa với Accuracy 100%.
+Inference latency được ghi nhận từ Detector,
+không phải độ trễ end-to-end của toàn hệ thống.
+
+### 23.7. Unit Test và Regression Test
+
+- Full Image ML Unit Test: 11/11 PASS.
+- Targeted Integration Test: 39/39 PASS.
+- Full Regression Test: 348/348 PASS.
+- Regression execution time: 33.42 seconds.
+- pip check: No broken requirements found.
+- git diff --check: PASS.
+
+Cập nhật các test kiểm tra Model Registry từ
+7 lên 9 cấu hình, giữ nguyên các test trước đó.
+
+### 23.8. Minh chứng và mã nguồn
+
+- models/predict_image_ml.py
+- inference/engine.py
+- benchmarks/verify_image_ml_final.py
+- tests/test_image_ml_final.py
+- tests/test_system_integration.py
+- results/final_integration/image_ml/spam_full/summary.json
+- results/final_integration/image_ml/spam_full/inference_consistency.csv
+- results/final_integration/image_ml/srm_full/summary.json
+- results/final_integration/image_ml/srm_full/inference_consistency.csv
+
+### 23.9. Trạng thái và công việc tiếp theo
+
+Full Image ML Integration: PASS.
+
+Giữ nguyên các cấu hình Pilot để phục vụ đối sánh.
+Tiếp tục tích hợp CNN Optimization, cập nhật
+External Benchmark, giao diện, Final Benchmark
+và báo cáo tổng hợp.

@@ -41,6 +41,22 @@ MODEL_REGISTRY = {
             "models/image_ml_optimization/pilot/srm/E3_baseline_ba/srm_xgboost_config.json",
         ],
     },
+    "spam_full": {
+        "name": "SPAM-686 + XGBoost (Full E3)",
+        "modality": "image",
+        "files": [
+            "models/image_ml_optimization/full/spam/E3_baseline_ba/spam_xgboost.json",
+            "models/image_ml_optimization/full/spam/E3_baseline_ba/spam_xgboost_config.json",
+        ],
+    },
+    "srm_full": {
+        "name": "Full SRM + XGBoost (Full E3)",
+        "modality": "image",
+        "files": [
+            "models/image_ml_optimization/full/srm/E0_baseline_f1/srm_xgboost.json",
+            "models/image_ml_optimization/full/srm/E3_baseline_ba/srm_xgboost_config.json",
+        ],
+    },
     "cnn": {
         "name": "Yedroudj-Net",
         "modality": "image",
@@ -96,7 +112,7 @@ def list_models():
     return models
 
 
-@lru_cache(maxsize=7)
+@lru_cache(maxsize=9)
 def get_detector(model_id):
     missing = missing_files(model_id)
 
@@ -133,6 +149,20 @@ def get_detector(model_id):
             model_dir=model_dir.parent,
             feature_extractor=feature,
             n_jobs=2,
+        )
+
+    if model_id in {"spam_full", "srm_full"}:
+        from models.predict_image_ml import ImageMLDetector
+
+        feature = "spam" if model_id == "spam_full" else "srm"
+        files = MODEL_REGISTRY[model_id]["files"]
+
+        return ImageMLDetector(
+            model_dir=(ROOT_DIR / files[0]).parent,
+            feature_extractor=feature,
+            n_jobs=2,
+            model_path=ROOT_DIR / files[0],
+            config_path=ROOT_DIR / files[1],
         )
 
     if model_id == "cnn":
@@ -181,6 +211,8 @@ def predict_file(file_path, model_id) -> Prediction:
         "spam_optimized",
         "srm_optimized",
         "audio_optimized",
+        "spam_full",
+        "srm_full",
     }:
         return Prediction(
             label=prediction.label,

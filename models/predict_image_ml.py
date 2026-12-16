@@ -81,6 +81,8 @@ class ImageMLDetector(StegoDetector):
         model_dir: str | Path = DEFAULT_MODEL_DIR,
         feature_extractor: str = "spam",
         n_jobs: int = 4,
+        model_path: Optional[str | Path] = None,
+        config_path: Optional[str | Path] = None,
     ):
 
         self.feature_extractor = feature_extractor
@@ -111,12 +113,16 @@ class ImageMLDetector(StegoDetector):
         self.model_dir = Path(model_dir)
 
         self.model_path = (
-            self.model_dir
+            Path(model_path)
+            if model_path is not None
+            else self.model_dir
             / f"{feature_extractor}_xgboost.json"
         )
 
         self.config_path = (
-            self.model_dir
+            Path(config_path)
+            if config_path is not None
+            else self.model_dir
             / f"{feature_extractor}_xgboost_config.json"
         )
 
