@@ -99,20 +99,28 @@
 
                     <select name="model" id="model" required>
 
-                        {% for model in models %}
+                        {% for group in model_groups %}
 
-                        <option value="{{ model.id }}"
-                                data-modality="{{ model.modality }}"
-                                {% if model.id == selected_model %}selected{% endif %}
-                                {% if not model.available %}disabled{% endif %}>
+                        <optgroup label="{{ group.title }}">
 
-                            {{ model.name }}
+                            {% for model in group.models %}
 
-                            {% if not model.available %}
-                                - Chưa sẵn sàng
-                            {% endif %}
+                            <option value="{{ model.id }}"
+                                    data-modality="{{ model.modality }}"
+                                    {% if model.id == selected_model %}selected{% endif %}
+                                    {% if not model.available %}disabled{% endif %}>
 
-                        </option>
+                                {{ model.name }}
+
+                                {% if not model.available %}
+                                    - Chua san sang
+                                {% endif %}
+
+                            </option>
+
+                            {% endfor %}
+
+                        </optgroup>
 
                         {% endfor %}
 
@@ -143,28 +151,32 @@
 
         {% if pv.type == "image" %}
 
-            <div class="image-preview">
-                <img src="{{ pv.src }}"
-                     alt="Ảnh đầu vào đã phân tích">
-            </div>
+            <div class="image-preview-layout">
 
-            <div class="preview-meta">
-                <div>
-                    <span>Định dạng</span>
-                    <strong>{{ pv.format }}</strong>
+                <div class="preview-meta image-meta">
+                    <div>
+                        <span>Định dạng</span>
+                        <strong>{{ pv.format }}</strong>
+                    </div>
+                    <div>
+                        <span>Kích thước</span>
+                        <strong>{{ pv.width }} × {{ pv.height }}</strong>
+                    </div>
+                    <div>
+                        <span>Màu sắc</span>
+                        <strong>{{ pv.mode }}</strong>
+                    </div>
+                    <div>
+                        <span>Độ sâu bit</span>
+                        <strong>{{ pv.bit_depth }}-bit</strong>
+                    </div>
                 </div>
-                <div>
-                    <span>Kích thước</span>
-                    <strong>{{ pv.width }} × {{ pv.height }}</strong>
+
+                <div class="image-preview">
+                    <img src="{{ pv.src }}"
+                         alt="Ảnh đầu vào đã phân tích">
                 </div>
-                <div>
-                    <span>Màu sắc</span>
-                    <strong>{{ pv.mode }}</strong>
-                </div>
-                <div>
-                    <span>Độ sâu bit</span>
-                    <strong>{{ pv.bit_depth }}-bit</strong>
-                </div>
+
             </div>
 
         {% elif pv.type == "audio" %}
@@ -420,39 +432,68 @@
 
             <h2>03. Trạng thái mô hình</h2>
 
-            <div class="model-grid">
+            {% for group in model_groups %}
 
-                {% for model in models %}
+            <div class="model-group">
 
-                <div class="model-card">
+                <h3 class="model-group-title">
+                    {{ group.title }}
+                    ({{ group.models | length }})
+                </h3>
 
-                    <span class="modality">
-                        {{ model.modality | upper }}
-                    </span>
+                <div class="model-grid">
 
-                    <h3>{{ model.name }}</h3>
+                    {% for model in group.models %}
 
-                    {% if model.available %}
+                    <div class="model-card">
+
+                        <span class="modality">
+                            {{ model.modality | upper }}
+                        </span>
+
+                        <h3>{{ model.name }}</h3>
+
+                        {% if model.available %}
 
                         <span class="status ready">
                             ● Ready
                         </span>
 
-                    {% else %}
+                        {% else %}
 
                         <span class="status pending">
                             ● Pending
                         </span>
 
-                        <small>Thiếu file mô hình hoặc config</small>
+                        <small>Thiếu model hoặc config</small>
 
-                    {% endif %}
+                        {% endif %}
+
+                    </div>
+
+                    {% endfor %}
 
                 </div>
 
-                {% endfor %}
+            </div>
+
+            {% endfor %}
+
+            {% if "cnn_full" not in
+                (models | map(attribute="id") | list) %}
+
+            <div class="benchmark-note">
+
+                <strong>CNN Full E1 - Pending</strong>
+
+                <p>
+                    Đang chờ checkpoint Stage 3 từ TV3.
+                    Cấu hình này chưa khả dụng để inference.
+                </p>
 
             </div>
+
+            {% endif %}
 
         </section>
 
@@ -485,6 +526,10 @@
         {% include "optimization.html" %}
 
         {% include "external.html" %}
+
+        {% include "stage3.html" %}
+
+        {% include "external_final.html" %}
 </main>
 
     <footer>

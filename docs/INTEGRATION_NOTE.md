@@ -1183,3 +1183,208 @@ replace visual inspection of chart layouts.
 
 The final external report can be regenerated after the
 remaining CNN configuration has been integrated.
+
+## 25. Tích hợp và hoàn thiện giao diện Final UI
+
+### 25.1. Mục tiêu
+
+Hoàn thiện giao diện StegaDetect nhằm tích hợp thống nhất
+các mô hình phát hiện ẩn mã, kết quả thực nghiệm Stage 3,
+kết quả đánh giá dữ liệu bên ngoài và chức năng phân tích
+ảnh, âm thanh trên cùng một nền tảng.
+
+### 25.2. Các thành phần đã triển khai
+
+Giao diện được tổ chức thành 9 khu vực:
+
+1. Phân tích dữ liệu.
+2. Kết quả phân tích.
+3. Trạng thái mô hình.
+4. Quy trình xử lý.
+5. Đánh giá hiệu suất mô hình Baseline.
+6. Tối ưu mô hình Image ML.
+7. Đánh giá dữ liệu bên ngoài Pilot.
+8. Đánh giá mô hình Stage 3.
+9. External Benchmark Final.
+
+Các kết quả thực nghiệm của những giai đoạn trước được
+giữ nguyên để phục vụ đối chiếu và so sánh.
+
+### 25.3. Phân nhóm mô hình
+
+Danh sách mô hình được tổ chức thành ba nhóm:
+
+- Baseline Models.
+- Pilot Optimization.
+- Stage 3 - Full Dataset.
+
+Hệ thống hiện có 9 cấu hình mô hình trong danh sách
+đăng ký, đồng thời hiển thị trạng thái của CNN Full E1
+đang chờ bổ sung checkpoint.
+
+Không sử dụng checkpoint Baseline thay thế cho
+checkpoint CNN Full E1.
+
+### 25.4. Dashboard Stage 3
+
+Module inference/stage3_view.py thực hiện đọc,
+chuẩn hóa và tổng hợp kết quả thực nghiệm.
+
+Dashboard trình bày:
+
+- Accuracy, Precision, Recall, F1-score và ROC-AUC.
+- Balanced Accuracy, Specificity, FPR và FNR.
+- Ngưỡng phân loại của từng mô hình.
+- Confusion Matrix.
+- Kết quả kiểm tra tính nhất quán của inference.
+- Trạng thái tích hợp và các hạn chế.
+
+Quy mô tập Test:
+
+- Image: 4.500 mẫu.
+- Audio: 3.060 mẫu.
+
+Ba mô hình Stage 3 đã được tích hợp và xác minh:
+
+- SPAM-686 + XGBoost Full E3: 4.500 dự đoán.
+- Full SRM + XGBoost Full E3: 4.500 dự đoán.
+- Audio XGBoost E4 Optimized: 3.060 dự đoán.
+
+Tổng cộng 12.060 dự đoán đã được kiểm tra tính
+nhất quán với kết quả thực nghiệm chính thức.
+
+CNN Full E1 hiện chỉ hiển thị kết quả nghiên cứu,
+chưa được xác minh inference trong hệ thống.
+
+### 25.5. External Benchmark Final
+
+Module inference/external_final_view.py tổng hợp
+kết quả đánh giá dữ liệu bên ngoài.
+
+Quy mô đánh giá:
+
+- 50 ảnh Cover từ BOWS2.
+- 50 mẫu âm thanh Cover từ LibriSpeech test-clean.
+- 100 mẫu dữ liệu phân biệt.
+- 9 cấu hình mô hình.
+- 450 lượt dự đoán.
+
+Giao diện tích hợp 5 biểu đồ:
+
+- image_cover_comparison.png
+- image_cover_confusion.png
+- audio_cover_comparison.png
+- fpr_reduction.png
+- final_inference_time.png
+
+Do dữ liệu bên ngoài hiện chỉ gồm Cover, kết quả
+được sử dụng để đánh giá cảnh báo nhầm, Specificity,
+FPR và thời gian inference.
+
+Không sử dụng kết quả Cover-only để kết luận về
+Recall, F1-score, Balanced Accuracy hoặc ROC-AUC
+trên dữ liệu bên ngoài.
+
+Trạng thái External Benchmark Final: PARTIAL,
+do chưa tích hợp CNN Full E1 và chưa có External Stego.
+
+### 25.6. Cải tiến giao diện
+
+- Thu gọn bố cục các khu vực từ 01 đến 09.
+- Đồng bộ kích thước tiêu đề, thẻ thống kê và bảng.
+- Giảm khoảng trắng và padding không cần thiết.
+- Sắp xếp thông tin ảnh bên cạnh ảnh xem trước.
+- Tích hợp xem trước ảnh, waveform và trình phát audio.
+- Hiển thị điểm dự đoán và ngưỡng phân loại.
+- Phân biệt kết quả Cover và Stego.
+- Bổ sung CSS responsive cho màn hình nhỏ.
+- Giữ nguyên chức năng và số liệu thực nghiệm.
+
+Giao diện desktop đã được kiểm tra thủ công.
+Responsive mobile chưa được xác nhận đầy đủ.
+
+### 25.7. Các file triển khai
+
+File cập nhật:
+
+- app.py
+- static/css/style.css
+- templates/index.html
+
+File bổ sung:
+
+- inference/model_view.py
+- inference/stage3_view.py
+- inference/external_final_view.py
+- templates/stage3.html
+- templates/external_final.html
+- tests/test_final_ui.py
+
+### 25.8. Kiểm thử chức năng
+
+Bộ Final UI gồm 19 trường hợp:
+
+- Phân nhóm mô hình: 1 test.
+- Dữ liệu Stage 3: 1 test.
+- External Final: 1 test.
+- Trang chủ: 1 test.
+- Truy xuất biểu đồ PNG: 5 test.
+- Từ chối đường dẫn không hợp lệ: 4 test.
+- Upload dữ liệu hợp lệ: 4 test.
+- Upload dữ liệu không hợp lệ: 2 test.
+
+Kết quả upload:
+
+| Model | File | Expected | Result |
+|---|---|---|---|
+| spam_full | cover_3.pgm | Cover | PASS |
+| srm_full | suniward_3.pgm | Stego | PASS |
+| audio_optimized | audio_cover.wav | Cover | PASS |
+| audio_optimized | audio_lsb_01.wav | Stego | PASS |
+| spam_full | invalid.txt | Reject | PASS |
+| srm_full | broken.pgm | Reject | PASS |
+
+Các mẫu demo trên chỉ xác minh luồng xử lý và kết quả
+mong đợi của từng trường hợp, không đại diện cho độ
+chính xác tổng thể của mô hình.
+
+### 25.9. Kết quả Regression Test
+
+- Regression trước khi bổ sung test mới: 365 PASS.
+- Final UI Test: 19 PASS trong 4,56 giây.
+- Full Regression Test: 384 PASS trong 41,06 giây.
+- Dependency Check: PASS.
+- Git Diff Check: PASS.
+
+Không có test thất bại hoặc bị bỏ qua trong lần chạy
+toàn bộ kiểm thử trên môi trường hiện tại.
+
+### 25.10. Hướng dẫn chạy lại
+
+Chạy ứng dụng:
+
+    python app.py
+
+Mở port 5000 trên GitHub Codespaces.
+
+Kiểm thử giao diện:
+
+    python -m pytest tests/test_final_ui.py -v
+
+Kiểm thử toàn bộ hệ thống:
+
+    python -m pytest -q
+
+Kiểm tra thư viện:
+
+    python -m pip check
+
+### 25.11. Hạn chế và công việc tiếp theo
+
+- Chờ checkpoint CNN Full E1 từ TV3.
+- Hoàn thiện kiểm tra responsive mobile.
+- Bổ sung đánh giá External Stego khi có dữ liệu.
+- Thực hiện Final Benchmark thống nhất.
+- Kiểm tra khả năng tái lập trên môi trường sạch.
+- Hoàn thiện README và tài liệu bàn giao cuối cùng.
+

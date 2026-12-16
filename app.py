@@ -13,6 +13,13 @@ from inference.external_view import (
     EXTERNAL_FIGURES,
 )
 from inference.preview import build_preview
+from inference.model_view import group_models
+from inference.stage3_view import load_stage3
+from inference.external_final_view import (
+    load_external_final,
+    EXTERNAL_FINAL_FIGURES,
+    EXTERNAL_FINAL_FIGURE_DIR,
+)
 from inference.optimization_view import (
     load_optimization,
     OPTIMIZATION_DIR,
@@ -110,6 +117,49 @@ def external_figure(filename):
     return send_from_directory(
         EXTERNAL_FIGURE_DIR,
         filename
+    )
+
+
+
+@app.context_processor
+def model_groups_context():
+    return {
+        "model_groups": group_models(list_models())
+    }
+
+
+
+@app.context_processor
+def stage3_context():
+    try:
+        return {"stage3": load_stage3()}
+    except Exception:
+        app.logger.exception("Stage 3 loading failed")
+        return {"stage3": None}
+
+
+
+@app.context_processor
+def external_final_context():
+    try:
+        return {"external_final": load_external_final()}
+    except Exception:
+        app.logger.exception("External Final loading failed")
+        return {"external_final": None}
+
+
+@app.route("/external-final/figures/<filename>")
+def external_final_figure(filename):
+    allowed = {
+        name for name, title in EXTERNAL_FINAL_FIGURES
+    }
+
+    if filename not in allowed:
+        abort(404)
+
+    return send_from_directory(
+        EXTERNAL_FINAL_FIGURE_DIR,
+        filename,
     )
 
 

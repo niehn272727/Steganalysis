@@ -1,0 +1,190 @@
+"""Regression tests for the final StegaDetect dashboard."""
+
+from io import BytesIO
+
+import pytest
+from PIL import Image
+
+from app import app
+from inference.engine import list_models
+from inference.model_view import group_models
+from inference.stage3_view import load_stage3
+from inference.external_final_view import load_external_final
+
+
+def test_model_grouping():
+    models = list_models()
+    groups = group_models(models)
+
+    ids = [
+        model["id"]
+        for group in groups
+        for model in group["models"]
+    ]
+
+    assert len(ids) == len(set(ids))
+    assert set(ids) == {m["id"] for m in models}
+
+
+def test_stage3_dashboard_data():
+    data = load_stage3()
+
+    assert data["total_models"] == 4
+    assert data["image_test_samples"] == 4500
+    assert data["audio_test_samples"] == 3060
+
+    assert data["verified_models"] in (3, 4)
+
+    expected = 12060
+
+    if data["verified_models"] == 4:
+        expected += 4500
+
+    assert data["verified_predictions"] == expected
+
+
+def test_external_final_data():
+    data = load_external_final()
+    summary = data["summary"]
+
+    assert summary["unique_samples"] == 100
+    assert summary["evaluation_scope"] == "cover_only"
+    assert summary["models_evaluated"] in (9, 10)
+
+    assert summary["total_predictions"] == (
+        summary["models_evaluated"] * 50
+    )
+
+
+def test_final_homepage():
+    with app.test_client() as client:
+        response = client.get("/")
+
+    assert response.status_code == 200
+
+    html = response.get_data(as_text=True)
+
+    assert 'id="stage3-evaluation"' in html
+    assert 'id="external-final"' in html
+    assert 'class="model-group"' in html
+
+    assert "Baseline Models" in html
+    assert "Pilot Optimization" in html
+    assert "Stage 3 - Full Dataset" in html
+
+
+@pytest.mark.parametrize("filename", [
+    "image_cover_comparison.png",
+    "image_cover_confusion.png",
+    "audio_cover_comparison.png",
+    "fpr_reduction.png",
+    "final_inference_time.png",
+])
+def test_external_final_figure(filename):
+    with app.test_client() as client:
+        response = client.get(
+            "/external-final/figures/" + filename
+        )
+
+    assert response.status_code == 200
+
+    with Image.open(BytesIO(response.data)) as img:
+        assert img.format == "PNG"
+        img.verify()
+
+
+@pytest.mark.parametrize("filename", [
+    "missing.png",
+    "summary.json",
+    "all_metrics.csv",
+    "app.py",
+])
+def test_external_final_invalid_figure(filename):
+    with app.test_client() as client:
+        response = client.get(
+            "/external-final/figures/" + filename
+        )
+
+    assert response.status_code == 404
+
+
+# Final model upload tests
+
+from pathlib import Path
+
+DEMO_DIR = (
+    Path(__file__).resolve().parents[1]
+    / "data"
+    / "demo_samples"
+)
+
+
+@pytest.mark.parametrize("model_id,filename,expected", [
+    ("spam_full", "cover_3.pgm", "Cover"),
+    ("srm_full", "suniward_3.pgm", "Stego"),
+    ("audio_optimized", "audio_cover.wav", "Cover"),
+    ("audio_optimized", "audio_lsb_01.wav", "Stego"),
+])
+def test_final_model_upload(model_id, filename, expected):
+    path = DEMO_DIR / filename
+
+    if not path.is_file():
+        pytest.skip(f"Demo sample unavailable: {filename}")
+
+    with app.test_client() as client:
+        with path.open("rb") as file:
+            response = client.post(
+                "/",
+                data={
+                    "model": model_id,
+                    "file": (file, filename),
+                },
+                content_type="multipart/form-data",
+            )
+
+    assert response.status_code == 200
+
+    html = response.get_data(as_text=True)
+
+    assert 'class="verdict-title"' in html
+    assert filename in html
+
+    if expected == "Cover":
+        assert "CHƯA PHÁT HIỆN DẤU HIỆU ẨN MÃ" in html
+    else:
+        assert "PHÁT HIỆN DẤU HIỆU ẨN MÃ" in html
+        assert "CHƯA PHÁT HIỆN DẤU HIỆU ẨN MÃ" not in html
+
+
+def test_final_upload_invalid_extension():
+    with app.test_client() as client:
+        response = client.post(
+            "/",
+            data={
+                "model": "spam_full",
+                "file": (BytesIO(b"invalid data"), "invalid.txt"),
+            },
+            content_type="multipart/form-data",
+        )
+
+    assert response.status_code == 200
+    assert 'class="verdict-title"' not in response.get_data(
+        as_text=True
+    )
+
+
+def test_final_upload_corrupted_image():
+    with app.test_client() as client:
+        response = client.post(
+            "/",
+            data={
+                "model": "srm_full",
+                "file": (BytesIO(b"invalid image"), "broken.pgm"),
+            },
+            content_type="multipart/form-data",
+        )
+
+    assert response.status_code == 200
+    assert 'class="verdict-title"' not in response.get_data(
+        as_text=True
+    )
