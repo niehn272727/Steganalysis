@@ -1387,4 +1387,3 @@ Kiểm tra thư viện:
 - Thực hiện Final Benchmark thống nhất.
 - Kiểm tra khả năng tái lập trên môi trường sạch.
 - Hoàn thiện README và tài liệu bàn giao cuối cùng.
-
