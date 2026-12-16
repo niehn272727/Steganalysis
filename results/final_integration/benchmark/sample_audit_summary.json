@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "total_checks": 11,
+  "passed": 11,
+  "failed": 0,
+  "groups": {
+    "image_pilot": {
+      "samples": 81,
+      "models": [
+        "spam",
+        "srm",
+        "cnn",
+        "spam_optimized",
+        "srm_optimized"
+      ]
+    },
+    "image_full": {
+      "samples": 4500,
+      "models": [
+        "spam_full",
+        "srm_full",
+        "cnn_full",
+        "cnn_baseline_tv5"
+      ]
+    },
+    "audio_full": {
+      "samples": 3060,
+      "models": [
+        "audio",
+        "audio_extended",
+        "audio_optimized",
+        "audio_system",
+        "audio_extended_system"
+      ]
+    }
+  },
+  "audit_scope": "sample_id_label_group_id"
+}

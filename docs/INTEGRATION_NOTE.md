@@ -1387,3 +1387,260 @@ Kiểm tra thư viện:
 - Thực hiện Final Benchmark thống nhất.
 - Kiểm tra khả năng tái lập trên môi trường sạch.
 - Hoàn thiện README và tài liệu bàn giao cuối cùng.
+
+## 26. Final Benchmark and Evaluation Integration
+
+### 26.1. Objectives
+
+TV5 consolidated the experimental results from Baseline,
+Pilot Optimization and Stage 3 into a unified evaluation
+pipeline for StegaDetect.
+
+The objectives were to:
+
+- Standardize evaluation metrics across models.
+- Verify comparable test samples.
+- Recompute metrics from original predictions.
+- Consolidate inference consistency and latency results.
+- Generate research figures and a reproducible report.
+- Preserve the original experimental results.
+
+### 26.2. Implementation files
+
+| File | Responsibility |
+|---|---|
+| benchmarks/final_sample_audit.py | Verify sample IDs, labels and group IDs |
+| benchmarks/final_benchmark.py | Consolidate evaluation metrics |
+| benchmarks/final_latency.py | Consolidate inference timing |
+| benchmarks/final_figures.py | Generate research figures |
+| benchmarks/final_report.py | Generate Markdown report |
+| tests/test_final_benchmark.py | Validate final benchmark artifacts |
+
+### 26.3. Evaluation pipeline
+
+1. Collect original experimental results.
+2. Identify compatible test datasets.
+3. Audit sample IDs, labels and group IDs.
+4. Normalize evaluation metrics.
+5. Consolidate results by comparison group.
+6. Collect inference verification results.
+7. Separate latency measurement scopes.
+8. Generate tables, figures and reports.
+9. Recompute metrics from original predictions.
+10. Run regression tests.
+
+### 26.4. Internal comparison groups
+
+| Group | Configurations | Test samples per configuration |
+|---|---:|---:|
+| Image Pilot | 5 | 81 |
+| Image Full | 4 | 4500 |
+| Audio Full | 3 | 3060 |
+| Total configurations | 12 | - |
+
+Sample audit result: 11/11 PASS.
+
+No missing samples, extra samples or label/group mismatches
+were detected in the selected comparison checks.
+
+The audit does not establish raw file hash equivalence.
+
+Pilot and Full results are reported separately because
+they use different evaluation cohorts.
+
+### 26.5. Image Pilot results
+
+| Model | BA (%) | FPR (%) | ROC-AUC (%) |
+|---|---:|---:|---:|
+| SPAM Baseline | 53.70 | 85.19 | 63.58 |
+| SRM Baseline | 61.11 | 77.78 | 74.35 |
+| CNN Baseline | 74.07 | 51.85 | 87.65 |
+| SPAM Pilot E5 | 61.11 | 40.74 | 62.83 |
+| SRM Pilot E3 | 67.59 | 51.85 | 74.35 |
+
+### 26.6. Image Full results
+
+| Model | BA (%) | FPR (%) | ROC-AUC (%) | Status |
+|---|---:|---:|---:|---|
+| CNN Baseline TV5 | 67.73 | 59.53 | 81.02 | Historical research |
+| SPAM Full E3 | 64.87 | 37.27 | 73.65 | Verified inference |
+| SRM Full E3 | 75.25 | 27.73 | 85.82 | Verified inference |
+| CNN Full E1 | 71.98 | 23.73 | 82.61 | Research only |
+
+SRM Full E3 achieved the highest Balanced Accuracy
+and ROC-AUC among the evaluated Image Full configurations.
+
+CNN Full E1 achieved the lowest FPR but its integrated
+inference remains pending checkpoint availability.
+
+Compared with CNN Baseline TV5, CNN Full E1 increased
+Balanced Accuracy by 4.25 percentage points and reduced
+FPR by 35.80 percentage points.
+
+### 26.7. Audio Full results
+
+| Model | BA (%) | FPR (%) | ROC-AUC (%) |
+|---|---:|---:|---:|
+| Audio Baseline | 51.83 | 93.33 | 51.36 |
+| Audio Extended | 50.61 | 92.42 | 51.14 |
+| Audio E4 | 51.26 | 52.81 | 51.36 |
+
+Audio E4 reduced FPR by 40.52 percentage points.
+
+However:
+
+- Balanced Accuracy decreased by 0.57 percentage points.
+- Recall decreased by 41.66 percentage points.
+- ROC-AUC remained close to 0.5.
+
+The optimization reduced false alarms but did not improve
+overall discrimination on the evaluated test dataset.
+
+### 26.8. Stage 3 inference consistency
+
+| Model | Samples | Matching labels | Status |
+|---|---:|---:|---|
+| SPAM Full E3 | 4500 | 4500 | PASS |
+| SRM Full E3 | 4500 | 4500 | PASS |
+| Audio E4 | 3060 | 3060 | PASS |
+| CNN Full E1 | 4500 | N/A | PENDING |
+
+Total verified predictions: 12060.
+
+All three verified models reproduced the original
+prediction labels and scores within the configured
+numerical tolerance.
+
+Inference consistency represents reproducibility of
+experiment outputs, not classification accuracy.
+
+### 26.9. Inference latency
+
+| Model | Mean (ms) | P95 (ms) |
+|---|---:|---:|
+| SPAM Full E3 | 2.1166 | 4.2261 |
+| SRM Full E3 | 60.3650 | 78.5522 |
+| Audio E4 | 17.0878 | 27.9841 |
+| CNN Full E1 | N/A | N/A |
+
+Latency consolidation produced 18 records:
+
+- 16 measured records.
+- 1 pending record.
+- 1 unavailable historical record.
+
+Measurement scopes:
+
+- Historical System Benchmark.
+- Stage 3 Inference Verification.
+- External Cover Benchmark.
+
+Classifier-only timing was excluded.
+
+Historical measurements were collected in separate runs
+and do not constitute a controlled simultaneous speed test.
+
+### 26.10. External benchmark
+
+- Image Cover samples: 50.
+- Audio Cover samples: 50.
+- Unique samples: 100.
+- Evaluated configurations: 9.
+- Total predictions: 450.
+- Evaluation scope: Cover only.
+- Status: PARTIAL.
+
+External Stego data remains unavailable.
+
+External Cover evaluation supports Specificity and FPR
+analysis but cannot establish Stego Recall, F1,
+Balanced Accuracy or ROC-AUC.
+
+### 26.11. Generated artifacts
+
+Output directory:
+
+`results/final_integration/benchmark/`
+
+Generated artifacts:
+
+- all_metrics.csv
+- image_pilot_comparison.csv
+- image_full_comparison.csv
+- audio_full_comparison.csv
+- inference_consistency.csv
+- external_cover_metrics.csv
+- sample_audit.csv
+- sample_audit_summary.json
+- latency_comparison.csv
+- latency_summary.json
+- summary.json
+- final_benchmark_report.md
+
+The figures directory contains nine PNG figures at 300 DPI:
+
+1. Image Pilot metrics.
+2. Image Full metrics.
+3. Audio Full metrics.
+4. Image Full Balanced Accuracy.
+5. Image Full False Positive Rate.
+6. Image Full Confusion Matrices.
+7. Audio Full Confusion Matrices.
+8. Stage 3 Inference Latency.
+9. External Cover False Positive Rate.
+
+All nine PNG files passed format and integrity checks.
+
+The Markdown report contains 11 sections and 162 lines.
+
+### 26.12. Reproduction commands
+
+Run from the repository root:
+
+```bash
+python -m benchmarks.final_sample_audit
+python -m benchmarks.final_benchmark
+python -m benchmarks.final_latency
+python -m benchmarks.final_figures
+python -m benchmarks.final_report
+```
+
+### 26.13. Validation commands
+
+```bash
+python -m pytest tests/test_final_benchmark.py -v
+python -m pytest -q
+python -m pip check
+git diff --check
+```
+
+Validation results:
+
+| Check | Result |
+|---|---|
+| Sample audit | 11/11 PASS |
+| Internal metric recomputation | 12/12 configurations PASS |
+| Figure integrity | 9/9 PASS |
+| Final Benchmark tests | 27 passed in 6.44s |
+| Full regression tests | 411 passed in 41.42s |
+| Dependency check | No broken requirements found |
+
+### 26.14. Remaining limitations
+
+- CNN Full E1 checkpoint and integrated inference are pending.
+- External Stego evaluation is unavailable.
+- Historical latency measurements have different runtime conditions.
+- Sample audit does not verify raw file hashes.
+- Figures passed technical checks but visual review remains pending.
+- Mobile responsive UI verification remains pending.
+- Results are limited to the evaluated datasets, embedding methods
+  and payloads.
+
+### 26.15. Integration status
+
+Final Benchmark implementation and automated validation
+are complete for the currently available artifacts.
+
+Overall evaluation status remains PARTIAL because CNN Full
+integrated inference and External Stego evaluation are pending.
+

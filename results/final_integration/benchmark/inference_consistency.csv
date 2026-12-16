@@ -1,0 +1,5 @@
+model_id,status,total_samples,score_matches,label_matches,max_score_difference,threshold
+spam_full,PASS,4500,4500,4500,2.979812618875144e-08,0.6686973571777344
+srm_full,PASS,4500,4500,4500,2.979812618875144e-08,0.6683765053749084
+cnn_full,PENDING,4500,,,,0.5282148122787476
+audio_optimized,PASS,3060,3060,3060,6.968078614111306e-08,0.5009183883666992

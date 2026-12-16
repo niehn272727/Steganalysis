@@ -1,0 +1,14 @@
+{
+  "total_records": 18,
+  "measured": 16,
+  "pending": 1,
+  "not_available": 1,
+  "measurement_scopes": [
+    "external_cover_benchmark",
+    "historical_system_benchmark",
+    "stage3_inference_verification"
+  ],
+  "unit": "milliseconds_per_sample",
+  "classifier_only_timing_included": false,
+  "cross_scope_ranking_allowed": false
+}
