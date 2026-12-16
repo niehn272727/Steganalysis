@@ -1,0 +1,25 @@
+{
+  "selected_experiment": "E4_weighted_ba",
+  "selection_split": "validation",
+  "selection_metric": "balanced_accuracy",
+  "tie_break": [
+    "recall",
+    "roc_auc"
+  ],
+  "validation_metrics": {
+    "accuracy": 0.5888069705093834,
+    "precision": 0.7670364500792393,
+    "recall": 0.6487935656836461,
+    "f1": 0.7029774872912128,
+    "roc_auc": 0.521054500978708,
+    "tn": 305,
+    "fp": 441,
+    "fn": 786,
+    "tp": 1452,
+    "threshold": 0.5009183883666992,
+    "specificity": 0.40884718498659517,
+    "fpr": 0.5911528150134048,
+    "balanced_accuracy": 0.5288203753351206,
+    "n_samples": 2984
+  }
+}
