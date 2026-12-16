@@ -1,0 +1,3 @@
+model_id,source,samples,threshold,tn,fp,specificity,fpr,mean_inference_ms,p95_inference_ms,modality,stage,speakers,model_name,groups,median_inference_ms,total_time_sec,evaluation_scope,status,display_name
+audio,LibriSpeech-test-clean,50,0.32919636368751526,4,46,0.08,0.92,,,audio,pilot,40.0,,,,,cover_only,,Audio Baseline
+audio_optimized,LibriSpeech-test-clean,50,0.5009183883666992,22,28,0.44,0.56,27.96610511995823,45.462415400288585,audio,final,,Audio XGBoost (E4 Optimized),40.0,23.698368499935896,1.4038832810001622,cover_only,PASS,Audio E4

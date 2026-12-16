@@ -947,3 +947,239 @@ Giữ nguyên các cấu hình Pilot để phục vụ đối sánh.
 Tiếp tục tích hợp CNN Optimization, cập nhật
 External Benchmark, giao diện, Final Benchmark
 và báo cáo tổng hợp.
+
+## 24. Stage 3 External Cover Benchmark
+
+### 24.1. Objective
+
+Extend the existing External Cover Pilot benchmark to the
+selected Stage 3 models while preserving the original
+benchmark results and figures.
+
+The external evaluation measures false alarms on unseen
+Cover samples using fixed validation-selected thresholds.
+
+### 24.2. Dataset verification
+
+Image dataset:
+
+- Source: BOWS2.
+- Samples: 50 Cover images.
+- Groups: 50.
+- Format: 8-bit grayscale PGM.
+- Resolution: 256 x 256.
+- Resize method: BICUBIC.
+- Unique pixel hashes: 50.
+- Metadata and pixel hash verification: PASS.
+
+Audio dataset:
+
+- Source: LibriSpeech test-clean.
+- Samples: 50 Cover audio files.
+- Speaker groups: 40.
+- Format: WAV PCM 16-bit.
+- Channels: Mono.
+- Sample rate: 16000 Hz.
+- Duration: 3 seconds.
+- Metadata and audio format verification: PASS.
+
+All 100 external Cover files passed input verification.
+
+### 24.3. Integration procedure
+
+1. Inspect the existing external datasets and pilot results.
+2. Verify metadata, sample IDs, labels and file paths.
+3. Verify image dimensions, pixel hashes and audio format.
+4. Inspect the unified inference engine.
+5. Create benchmarks/external_benchmark_final.py.
+6. Load each model through get_detector().
+7. Obtain the fixed threshold through get_threshold().
+8. Perform one warm-up prediction before timing.
+9. Run inference through predict_file().
+10. Save per-sample predictions and model-level metrics.
+11. Independently verify the saved prediction records.
+12. Aggregate pilot and final benchmark results.
+13. Generate and validate five final benchmark figures.
+14. Execute regression tests and dependency checks.
+
+No model retraining or threshold adjustment was performed
+using the external dataset.
+
+### 24.4. Benchmark commands
+
+```bash
+python -m benchmarks.external_benchmark_final --model spam_full
+python -m benchmarks.external_benchmark_final --model srm_full
+python -m benchmarks.external_benchmark_final --model audio_optimized
+python -m benchmarks.external_report_final
+python -m benchmarks.external_figures_final
+```
+
+### 24.5. External Image Cover results
+
+All models were evaluated on 50 BOWS2 Cover samples.
+
+| Model | TN | FP | Specificity | FPR |
+|---|---:|---:|---:|---:|
+| SPAM Baseline | 1 | 49 | 2% | 98% |
+| SPAM Pilot E5 | 30 | 20 | 60% | 40% |
+| SPAM Full E3 | 16 | 34 | 32% | 68% |
+| SRM Baseline | 0 | 50 | 0% | 100% |
+| SRM Pilot E3 | 17 | 33 | 34% | 66% |
+| SRM Full E3 | 18 | 32 | 36% | 64% |
+| CNN Baseline | 7 | 43 | 14% | 86% |
+| CNN Full E1 | Pending | Pending | Pending | Pending |
+
+SPAM Full E3 reduced FPR by 30 percentage points
+compared with the baseline, corresponding to 15 fewer
+false positives.
+
+However, SPAM Full E3 produced more false positives
+than SPAM Pilot E5 on this external Cover dataset.
+
+SRM Full E3 reduced FPR by 36 percentage points
+compared with the baseline, corresponding to 18 fewer
+false positives.
+
+A larger training dataset does not necessarily guarantee
+better generalization to an external data distribution.
+
+### 24.6. External Audio Cover results
+
+| Model | TN | FP | Specificity | FPR |
+|---|---:|---:|---:|---:|
+| Audio Baseline | 4 | 46 | 8% | 92% |
+| Audio E4 | 22 | 28 | 44% | 56% |
+
+Audio E4 reduced FPR by 36 percentage points,
+corresponding to 18 fewer false positives.
+
+Although the optimized configuration reduced false
+alarms, its external FPR remained relatively high.
+
+### 24.7. Fixed deployment thresholds
+
+| Model | Threshold |
+|---|---:|
+| SPAM Full E3 | 0.6686973571777344 |
+| SRM Full E3 | 0.6683765053749084 |
+| Audio E4 | 0.5009183883666992 |
+
+Thresholds were obtained directly from the deployed
+detectors and were not selected using external samples.
+
+### 24.8. Inference latency
+
+| Model | Mean (ms) | Median (ms) | P95 (ms) |
+|---|---:|---:|---:|
+| SPAM Full E3 | 2.74 | 1.93 | 4.71 |
+| SRM Full E3 | 67.12 | 63.25 | 87.32 |
+| Audio E4 | 27.97 | 23.70 | 45.46 |
+
+Timing was measured around predict_file(), including
+input validation and detector inference.
+
+Model loading and the initial warm-up prediction were
+excluded from per-sample latency measurements.
+
+SPAM was approximately 24.5 times faster than SRM
+in this benchmark run.
+
+These measurements do not include browser upload,
+network latency or frontend rendering.
+
+### 24.9. Saved artifacts
+
+Scripts:
+
+- benchmarks/external_benchmark_final.py
+- benchmarks/external_report_final.py
+- benchmarks/external_figures_final.py
+- tests/test_external_final.py
+
+Output directory:
+
+results/final_integration/external/
+
+Per-model artifacts:
+
+- predictions.csv
+- metrics.csv
+- summary.json
+
+Combined artifacts:
+
+- all_metrics.csv
+- image_metrics.csv
+- audio_metrics.csv
+- comparison.csv
+- summary.json
+
+Figures:
+
+- image_cover_comparison.png
+- image_cover_confusion.png
+- fpr_reduction.png
+- audio_cover_comparison.png
+- final_inference_time.png
+
+The original results/external_benchmark directory
+was preserved.
+
+### 24.10. Verification results
+
+- External input verification: 100/100 PASS.
+- New prediction consistency audit: 150/150 PASS.
+- Metadata consistency: PASS.
+- Threshold consistency: PASS.
+- Metrics consistency: PASS.
+- Latency consistency: PASS.
+- PNG file integrity: 5/5 PASS.
+- External Final regression tests: 17/17 PASS.
+- Full system regression tests: 365/365 PASS.
+- Full test execution time: 41.47 seconds.
+- Dependency check: PASS.
+
+### 24.11. Current benchmark status
+
+- Unique external samples: 100.
+- Image Cover samples: 50.
+- Audio Cover samples: 50.
+- Evaluated configurations: 9.
+- Historical pilot predictions: 300.
+- New final predictions: 150.
+- Total aggregated predictions: 450.
+- Pending model: cnn_full.
+- External Stego available: No.
+- Status: PARTIAL.
+
+### 24.12. Limitations and pending work
+
+The current external evaluation contains Cover samples
+only. Therefore, it supports evaluation of specificity,
+false positive rate and inference latency.
+
+Recall, F1-score, Balanced Accuracy and ROC-AUC cannot
+be meaningfully evaluated on this Cover-only dataset.
+
+The reported FPR improvements do not establish improved
+overall steganalysis performance.
+
+Historical pilot results and new final results were
+collected in separate benchmark runs. Latency comparisons
+across these runs require caution.
+
+CNN Full E1 remains pending until its corresponding
+Stage 3 checkpoint is provided by TV3.
+
+External Stego samples remain pending dataset preparation
+and verification.
+
+The regression tests verify saved benchmark artifacts
+and their consistency, not overall model accuracy.
+
+PNG validation confirms file integrity but does not
+replace visual inspection of chart layouts.
+
+The final external report can be regenerated after the
+remaining CNN configuration has been integrated.

@@ -1,0 +1,19 @@
+{
+  "model_id": "spam_full",
+  "model_name": "SPAM-686 + XGBoost (Full E3)",
+  "modality": "image",
+  "source": "BOWS2",
+  "samples": 50,
+  "groups": 50,
+  "threshold": 0.6686973571777344,
+  "tn": 16,
+  "fp": 34,
+  "specificity": 0.32,
+  "fpr": 0.68,
+  "mean_inference_ms": 2.7390815000944713,
+  "median_inference_ms": 1.9261639999967883,
+  "p95_inference_ms": 4.710170550515612,
+  "total_time_sec": 0.14793294100036292,
+  "evaluation_scope": "cover_only",
+  "status": "PASS"
+}

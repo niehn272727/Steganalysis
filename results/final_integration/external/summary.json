@@ -1,0 +1,13 @@
+{
+  "evaluation_scope": "cover_only",
+  "image_cover_samples": 50,
+  "audio_cover_samples": 50,
+  "unique_samples": 100,
+  "models_evaluated": 9,
+  "total_predictions": 450,
+  "pending_models": [
+    "cnn_full"
+  ],
+  "external_stego_available": false,
+  "status": "PARTIAL"
+}
