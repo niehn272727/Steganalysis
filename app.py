@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+from PIL import Image
 from tempfile import TemporaryDirectory
 
 from flask import Flask, render_template, request, send_from_directory, abort
@@ -44,6 +45,44 @@ ALLOWED_EXTENSIONS = {
     ".pgm", ".png", ".bmp",
     ".tif", ".tiff", ".wav"
 }
+
+
+@app.template_global()
+def figure_dimensions(group, filename):
+    """Return intrinsic dimensions of approved dashboard figures."""
+    sources = {
+        "benchmark": (
+            REPORT_DIR / "figures",
+            {name for figures in FIGURES.values()
+             for name, title in figures},
+        ),
+        "optimization": (
+            OPTIMIZATION_DIR,
+            {name for name, title in OPTIMIZATION_FIGURES},
+        ),
+        "external": (
+            EXTERNAL_FIGURE_DIR,
+            {name for name, title in EXTERNAL_FIGURES},
+        ),
+        "external_final": (
+            EXTERNAL_FINAL_FIGURE_DIR,
+            {name for name, title in EXTERNAL_FINAL_FIGURES},
+        ),
+    }
+
+    if group not in sources:
+        return None
+
+    directory, allowed = sources[group]
+
+    if filename not in allowed:
+        return None
+
+    try:
+        with Image.open(directory / filename) as img:
+            return img.size
+    except (OSError, ValueError):
+        return None
 
 
 @app.context_processor

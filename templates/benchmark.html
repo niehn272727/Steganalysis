@@ -157,6 +157,11 @@
                             filename=filename
                         ) }}"
                              alt="{{ caption }}"
+                             {% set dims = figure_dimensions("benchmark", filename) %}
+                             {% if dims %}
+                             width="{{ dims[0] }}"
+                             height="{{ dims[1] }}"
+                             {% endif %}
                              loading="lazy">
                     </a>
 

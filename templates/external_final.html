@@ -269,6 +269,11 @@
                             filename=figure.filename
                         ) }}"
                              alt="{{ figure.title }}"
+                             {% set dims = figure_dimensions("external_final", figure.filename) %}
+                             {% if dims %}
+                             width="{{ dims[0] }}"
+                             height="{{ dims[1] }}"
+                             {% endif %}
                              loading="lazy">
 
                     </a>
