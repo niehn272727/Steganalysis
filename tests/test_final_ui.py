@@ -33,14 +33,35 @@ def test_stage3_dashboard_data():
     assert data["image_test_samples"] == 4500
     assert data["audio_test_samples"] == 3060
 
-    assert data["verified_models"] in (3, 4)
+    assert data["verified_models"] == 3
+    assert data["verified_predictions"] == 12060
+    assert data["assessed_models"] == 4
+    assert data["assessed_predictions"] == 16560
+    assert data["matched_predictions"] == 16559
+    assert data["warning_models"] == ["cnn_full"]
+    assert data["pending_models"] == []
 
-    expected = 12060
+    cnn = next(
+        m for m in data["models"]
+        if m["model_id"] == "cnn_full"
+    )
 
-    if data["verified_models"] == 4:
-        expected += 4500
+    assert cnn["verified"] is False
+    assert cnn["deployment_status"] == "PASS_WITH_WARNING"
+    assert cnn["verification"]["status"] == "FAIL"
+    assert cnn["verification"]["score_matches"] == 4500
+    assert cnn["verification"]["label_matches"] == 4499
 
-    assert data["verified_predictions"] == expected
+    cpu = cnn["verification"]["engine_metrics"]
+
+    assert cpu["tn"] == 1143
+    assert cpu["fp"] == 357
+    assert cpu["fn"] == 969
+    assert cpu["tp"] == 2031
+
+    assert cpu["balanced_accuracy"] == pytest.approx(0.7195)
+    assert cpu["fpr"] == pytest.approx(0.238)
+
 
 
 def test_external_final_data():
@@ -71,6 +92,12 @@ def test_final_homepage():
     assert "Baseline Models" in html
     assert "Pilot Optimization" in html
     assert "Stage 3 - Full Dataset" in html
+    assert "PASS_WITH_WARNING" in html
+    assert "Strict: FAIL" in html
+    assert "CNN Full E1 - GPU vs CPU Deployment" in html
+    assert "71.9500%" in html
+    assert "23.8000%" in html
+
 
 
 @pytest.mark.parametrize("filename", [

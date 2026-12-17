@@ -1643,3 +1643,296 @@ are complete for the currently available artifacts.
 
 Overall evaluation status remains PARTIAL because CNN Full
 integrated inference and External Stego evaluation are pending.
+
+---
+
+## 27. Tich hop CNN Full - Stage 3
+
+### 27.1. Muc tieu
+
+Tich hop mo hinh Yedroudj-Net toi uu cua TV3 vao
+Unified Inference Engine va giao dien StegaDetect.
+
+Giu nguyen cac mo hinh Baseline, Pilot va Stage 3
+da duoc tich hop truoc do.
+
+### 27.2. Lua chon cau hinh
+
+- Model ID: cnn_full.
+- Architecture: Yedroudj-Net.
+- Experiment: E1_balanced_full.
+- Selection: Balanced Accuracy tren Validation.
+- Training samples: 14000.
+- Validation samples: 4500.
+- Test samples: 4500.
+- Classification threshold: 0.5282148122787476.
+- Validation Balanced Accuracy: 73.3333%.
+- Validation ROC-AUC: 0.83900444.
+
+Cau hinh duoc lua chon dua tren Validation,
+khong toi uu threshold tren Test.
+
+### 27.3. San pham ban giao
+
+Thu muc checkpoint:
+
+models/image_cnn_optimization/E1_balanced_full/
+
+Bao gom:
+
+- best_model.pth
+- yedroudj_config.json
+- selection.json
+
+SHA256 cua checkpoint:
+
+8b8833832f8c002069b89fecbb00d6e65a6299d5f1bc5d0a3721a2faeecfd701
+
+Checkpoint va config da duoc doi chieu voi
+san pham ban giao cua TV3.
+
+### 27.4. Quy trinh tich hop
+
+1. Kiem tra checkpoint, config va selection.
+2. Doi chieu ket qua nghien cuu cua TV3.
+3. Kiem tra metadata va Test split.
+4. Dang ky cnn_full trong MODEL_REGISTRY.
+5. Su dung ImageCNNDetector de tai checkpoint.
+6. Su dung threshold tu config.
+7. Tich hop predict_file va get_threshold.
+8. Kiem tra dinh dang dau vao.
+9. Doi chieu toan bo 4500 du doan.
+10. Phan tich sai lech gan threshold.
+11. Cap nhat Stage 3 Dashboard.
+12. Bo sung regression tests.
+
+### 27.5. Quy chuan dau vao va dau ra
+
+Dau vao:
+
+- Anh grayscale 8-bit.
+- Kich thuoc 256 x 256.
+- Tensor float32.
+- Pixel scale: [0, 255].
+- Khong resize anh trong inference.
+
+Dau ra:
+
+- Label: Cover = 0, Stego = 1.
+- Score: xac suat lop Stego theo softmax.
+- Model name.
+- Inference elapsed time.
+
+Quy tac phan loai:
+
+- Score >= threshold: Stego.
+- Score < threshold: Cover.
+
+### 27.6. Kiem chung inference tren Full Test
+
+Moi truong:
+
+- Device: CPU.
+- CPU threads: 2.
+- PyTorch: 2.15.0+cu132.
+- Test samples: 4500.
+- Cover: 1500.
+- Stego: 3000.
+
+Ket qua:
+
+| Criterion | Result |
+|---|---:|
+| Metadata consistency | PASS |
+| Missing files | 0 |
+| Score tolerance | 0.001 |
+| Score matches | 4500/4500 |
+| Label matches | 4499/4500 |
+| Label agreement | 99.9778% |
+| Max score difference | 0.0007675588 |
+| Mean score difference | 0.0000600844 |
+| P95 score difference | 0.0002106011 |
+| Strict consistency | FAIL |
+| Deployment assessment | PASS_WITH_WARNING |
+
+### 27.7. Phan tich sai lech
+
+Chi co mot mau bi thay doi nhan:
+
+- Sample ID: img_8582_cover.
+- True label: Cover.
+- TV3 score: 0.527990996837616.
+- Engine score: 0.5283709764480591.
+- Threshold: 0.5282148122787476.
+- Score difference: 0.00037997961044311523.
+- TV3 prediction: Cover.
+- Engine prediction: Stego.
+
+Hai score nam o hai phia cua threshold.
+
+Chay lai mau nay 5 lan tren CPU cho cung score
+va cung nhan du doan.
+
+CPU score range: 0.0.
+
+Ket qua cho thay sai lech on dinh tren mau da kiem tra.
+Chua xac dinh chinh xac nguyen nhan sai so
+giua hai moi truong thuc thi.
+
+Khong thay doi checkpoint, threshold hoac nhan du doan
+de ep ket qua kiem chung thanh PASS.
+
+### 27.8. Tieu chi chap nhan trien khai
+
+Danh gia trien khai duoc bo sung sau khi phan tich
+ket qua kiem chung tuyet doi.
+
+Tieu chi:
+
+- Tat ca score nam trong dung sai 0.001.
+- Label agreement >= 99.9%.
+- Tat ca nhan sai lech nam gan threshold
+  trong pham vi dung sai.
+- Khong thay doi threshold.
+
+Ket qua: PASS_WITH_WARNING.
+
+Day la post-hoc deployment assessment,
+khong thay the strict consistency test
+va khong phai tieu chi duoc dat truoc thuc nghiem.
+
+### 27.9. So sanh ket qua GPU va CPU
+
+| Metric | TV3 GPU | Engine CPU |
+|---|---:|---:|
+| Accuracy | 70.5556% | 70.5333% |
+| Precision | 85.0859% | 85.0503% |
+| Recall | 67.7000% | 67.7000% |
+| F1 | 75.4037% | 75.3898% |
+| ROC-AUC | 0.82611756 | 0.82610278 |
+| Balanced Accuracy | 71.9833% | 71.9500% |
+| Specificity | 76.2667% | 76.2000% |
+| FPR | 23.7333% | 23.8000% |
+| TN | 1144 | 1143 |
+| FP | 356 | 357 |
+| FN | 969 | 969 |
+| TP | 2031 | 2031 |
+
+Engine CPU phat sinh them mot False Positive.
+Balanced Accuracy giam 0.0333 diem phan tram.
+
+### 27.10. Inference latency
+
+| Metric | Result |
+|---|---:|
+| Mean inference | 130.7111 ms |
+| Median inference | 122.2011 ms |
+| P95 inference | 173.8258 ms |
+| Total verification time | 691.6969 s |
+
+Day la thoi gian do trong dot kiem chung CPU,
+khong phai benchmark dong thoi co kiem soat
+giua tat ca mo hinh.
+
+### 27.11. Cap nhat an toan checkpoint
+
+Cap nhat models/yedroudj_net.py:
+
+- Chuyen weights_only=False sang weights_only=True.
+- CNN Baseline: SAFE LOAD PASS.
+- CNN Full: SAFE LOAD PASS.
+- Checkpoint roundtrip test: PASS.
+
+Giam rui ro khi deserialize checkpoint.
+
+### 27.12. Cap nhat giao dien
+
+Cap nhat:
+
+- inference/stage3_view.py
+- templates/stage3.html
+
+Hien thi rieng:
+
+- Strict verified models: 3/4.
+- Assessed models: 4/4.
+- Strict verified predictions: 12060.
+- Assessed predictions: 16560.
+- Matched labels: 16559.
+- Warning models: cnn_full.
+- Pending Stage 3 assessments: 0.
+
+Bo sung bang so sanh GPU va CPU.
+
+Giu trang thai Strict FAIL va PASS_WITH_WARNING
+de tranh nham lan voi kiem chung tuyet doi.
+
+### 27.13. San pham minh chung
+
+Thu muc:
+
+results/final_integration/image_cnn/cnn_full/
+
+Cac file:
+
+- summary.json
+- inference_consistency.csv
+- mismatches.csv
+- deployment_assessment.json
+- deployment_metrics.csv
+
+Scripts:
+
+- benchmarks/verify_image_cnn_final.py
+- benchmarks/assess_cnn_deployment.py
+
+### 27.14. Tai lap thuc nghiem
+
+Chay kiem chung Full Test:
+
+    python -m benchmarks.verify_image_cnn_final
+
+Lenh tren tra ve strict FAIL trong dot thuc nghiem
+da ghi nhan, do mot nhan bi thay doi.
+
+Tiep tuc danh gia trien khai:
+
+    python -m benchmarks.assess_cnn_deployment
+
+Ket qua da ghi nhan: PASS_WITH_WARNING.
+
+Can co day du dataset Test va checkpoint.
+
+### 27.15. Regression tests
+
+    python -m pytest tests/test_image_cnn.py tests/test_image_cnn_final.py tests/test_system_integration.py tests/test_final_ui.py -v
+
+Ket qua:
+
+- Image CNN: 10 passed.
+- Image CNN Final: 8 passed.
+- System Integration: 27 passed.
+- Final UI: 19 passed.
+- Total: 64 passed in 24.45 seconds.
+- pip check: PASS.
+- git diff --check: PASS.
+
+### 27.16. Trang thai va gioi han
+
+CNN Full da duoc tich hop vao Engine va Dashboard.
+
+Model Registry: 10 configurations.
+
+Strict consistency: FAIL.
+Deployment assessment: PASS_WITH_WARNING.
+
+Cac cong viec tiep theo:
+
+- External Cover Benchmark cho CNN Full.
+- Dong bo Final Benchmark va Latency.
+- Cap nhat figures va report.
+- Kiem tra giao dien truc quan.
+- Chay lai toan bo regression tests.
+- Kiem tra reproducibility.
+
+External Stego evaluation van chua kha dung.

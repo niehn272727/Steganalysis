@@ -94,6 +94,60 @@ def load_verification(path, model_id, test):
     ):
         raise ValueError("Verification threshold mismatch")
 
+    if model_id == "cnn_full":
+        assessment = read_json(
+            path.parent / "deployment_assessment.json"
+        )
+
+        n = test["samples"]
+        tolerance = 1e-3
+
+        if (
+            assessment["model_id"] != model_id
+            or assessment["total_samples"] != n
+            or assessment["threshold"] != data["threshold"]
+            or assessment["score_tolerance"] != tolerance
+            or assessment["strict_consistency"] != data["status"]
+            or assessment["threshold_modified"] is not False
+            or data["score_matches"] != n
+            or assessment["score_matches"] != n
+            or assessment["label_matches"] != data["label_matches"]
+            or not 0 <= data["max_score_difference"] <= tolerance
+            or data["label_matches"] / n < 0.999
+            or assessment["label_mismatches"] != n - data["label_matches"]
+            or assessment["near_threshold_mismatches"] != n - data["label_matches"]
+        ):
+            raise ValueError("CNN deployment assessment failed")
+
+        expected_status = (
+            "PASS" if data["label_matches"] == n
+            else "PASS_WITH_WARNING"
+        )
+
+        if assessment["deployment_status"] != expected_status:
+            raise ValueError("CNN deployment status mismatch")
+
+        for key in (*METRICS, "balanced_accuracy",
+                    "specificity", "fpr", "fnr",
+                    "tn", "fp", "fn", "tp"):
+            if not math.isclose(
+                assessment["original_metrics"][key],
+                test[key],
+                abs_tol=1e-8, rel_tol=0
+            ):
+                raise ValueError(f"CNN original metric mismatch: {key}")
+
+        return {
+            **data,
+            "strict_consistency": data["status"],
+            "deployment_status": expected_status,
+            "assessment": assessment,
+            "engine_metrics": normalize_metrics({
+                **assessment["engine_metrics"],
+                "threshold": data["threshold"],
+            }),
+        }
+
     if (
         data["status"] != "PASS"
         or data["score_matches"] != test["samples"]
@@ -124,7 +178,17 @@ def build_model(
         "validation": validation,
         "test": test,
         "verification": verification,
-        "verified": verification is not None,
+        "verified": (
+            verification is not None
+            and verification["status"] == "PASS"
+        ),
+        "deployment_status": (
+            verification.get(
+                "deployment_status",
+                verification["status"]
+            )
+            if verification else "PENDING"
+        ),
     }
 
 
@@ -234,7 +298,29 @@ def load_stage3():
         if model["verified"]
     ]
 
+    assessed = [
+        m for m in models
+        if m["verification"] is not None
+    ]
+
+    warnings = [
+        m for m in models
+        if m["deployment_status"] == "PASS_WITH_WARNING"
+    ]
+
     return {
+        "assessed_models": len(assessed),
+        "assessed_predictions": sum(
+            m["verification"]["total_samples"]
+            for m in assessed
+        ),
+        "matched_predictions": sum(
+            m["verification"]["label_matches"]
+            for m in assessed
+        ),
+        "warning_models": [
+            m["model_id"] for m in warnings
+        ],
         "version": "STAGE 3 - FULL DATASET",
         "models": models,
         "image": [
@@ -253,7 +339,7 @@ def load_stage3():
         ),
         "pending_models": [
             m["model_id"] for m in models
-            if not m["verified"]
+            if m["verification"] is None
         ],
         "image_test_samples": models[0]["test"]["samples"],
         "audio_test_samples": models[-1]["test"]["samples"],

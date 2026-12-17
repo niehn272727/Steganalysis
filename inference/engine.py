@@ -65,6 +65,14 @@ MODEL_REGISTRY = {
             "models/image_cnn/yedroudj_config.json",
         ],
     },
+    "cnn_full": {
+        "name": "Yedroudj-Net (Full E1)",
+        "modality": "image",
+        "files": [
+            "models/image_cnn_optimization/E1_balanced_full/best_model.pth",
+            "models/image_cnn_optimization/E1_balanced_full/yedroudj_config.json",
+        ],
+    },
     "audio_optimized": {
         "name": "Audio XGBoost (E4 Optimized)",
         "modality": "audio",
@@ -112,7 +120,7 @@ def list_models():
     return models
 
 
-@lru_cache(maxsize=9)
+@lru_cache(maxsize=10)
 def get_detector(model_id):
     missing = missing_files(model_id)
 
@@ -173,6 +181,18 @@ def get_detector(model_id):
             device="cpu",
         )
 
+    if model_id == "cnn_full":
+        from models.predict_image_cnn import ImageCNNDetector
+
+        files = MODEL_REGISTRY[model_id]["files"]
+
+        return ImageCNNDetector(
+            model_dir=(ROOT_DIR / files[0]).parent,
+            checkpoint_path=ROOT_DIR / files[0],
+            config_path=ROOT_DIR / files[1],
+            device="cpu",
+        )
+
     if model_id == "audio_optimized":
         from inference.audio_detector import AudioDetector
 
@@ -213,6 +233,7 @@ def predict_file(file_path, model_id) -> Prediction:
         "audio_optimized",
         "spam_full",
         "srm_full",
+        "cnn_full",
     }:
         return Prediction(
             label=prediction.label,
