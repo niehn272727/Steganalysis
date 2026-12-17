@@ -10,13 +10,13 @@ ROOT_DIR = Path(__file__).resolve().parents[1]
 
 MODEL_REGISTRY = {
     "spam": {
-        "name": "SPAM-686 + XGBoost",
-        "modality": "image",
-        "files": [
-            "models/image_ml_spam_benchmark/spam_xgboost.json",
-            "models/image_ml_spam_benchmark/spam_xgboost_config.json",
-        ],
-    },
+    "name": "SPAM-686 + XGBoost (Full E5)",
+    "modality": "image",
+    "files": [
+        "models/image_ml_optimization/full/spam/E5_balanced_ba/spam_xgboost.json",
+        "models/image_ml_optimization/full/spam/E5_balanced_ba/spam_xgboost_config.json",
+    ],
+},
     "srm": {
         "name": "Full SRM + XGBoost",
         "modality": "image",
@@ -101,7 +101,7 @@ def get_detector(model_id):
         from models.predict_image_ml import ImageMLDetector
 
         return ImageMLDetector(
-            model_dir=ROOT_DIR / "models/image_ml_spam_benchmark",
+            model_dir=ROOT_DIR / "models/image_ml_optimization/full/spam/E5_balanced_ba",
             feature_extractor="spam",
             n_jobs=2,
         )
