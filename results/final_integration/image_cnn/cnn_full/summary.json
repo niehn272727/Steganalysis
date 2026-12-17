@@ -1,0 +1,19 @@
+{
+  "model_id": "cnn_full",
+  "threshold": 0.5282148122787476,
+  "score_tolerance": 0.001,
+  "device": "cpu",
+  "torch_version": "2.15.0+cu132",
+  "cpu_threads": 2,
+  "total_samples": 4500,
+  "score_matches": 4500,
+  "label_matches": 4499,
+  "max_score_difference": 0.0007675588130950928,
+  "mean_score_difference": 6.008439071002335e-05,
+  "p95_score_difference": 0.00021060109138488776,
+  "mean_inference_ms": 130.71109121466827,
+  "median_inference_ms": 122.2011184999019,
+  "p95_inference_ms": 173.8258379999252,
+  "total_time_sec": 691.6968721689998,
+  "status": "FAIL"
+}

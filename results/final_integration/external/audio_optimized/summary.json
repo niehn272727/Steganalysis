@@ -1,0 +1,19 @@
+{
+  "model_id": "audio_optimized",
+  "model_name": "Audio XGBoost (E4 Optimized)",
+  "modality": "audio",
+  "source": "LibriSpeech-test-clean",
+  "samples": 50,
+  "groups": 40,
+  "threshold": 0.5009183883666992,
+  "tn": 22,
+  "fp": 28,
+  "specificity": 0.44,
+  "fpr": 0.56,
+  "mean_inference_ms": 27.96610511995823,
+  "median_inference_ms": 23.698368499935896,
+  "p95_inference_ms": 45.462415400288585,
+  "total_time_sec": 1.4038832810001622,
+  "evaluation_scope": "cover_only",
+  "status": "PASS"
+}

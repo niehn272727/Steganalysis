@@ -1,0 +1,2 @@
+model_id,model_name,modality,source,samples,groups,threshold,tn,fp,specificity,fpr,mean_inference_ms,median_inference_ms,p95_inference_ms,total_time_sec,evaluation_scope,status
+cnn_full,Yedroudj-Net (Full E1),image,BOWS2,50,50,0.5282148122787476,30,20,0.6,0.4,139.8919029199169,132.3072014997706,186.9004927998047,7.002523815000131,cover_only,PASS

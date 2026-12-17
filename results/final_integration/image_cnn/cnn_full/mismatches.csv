@@ -1,0 +1,2 @@
+sample_id,true_label,benchmark_score,engine_score,score_difference,benchmark_label,engine_label,score_match,label_match,elapsed_ms
+img_8582_cover,0,0.527990996837616,0.5283709764480591,0.00037997961044311523,0,1,True,False,116.05587600024592

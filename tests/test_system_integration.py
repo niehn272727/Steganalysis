@@ -83,14 +83,15 @@ def assert_error(response, message):
 def test_model_registry():
     assert set(MODEL_REGISTRY) == {
         "spam", "srm", "cnn", "audio",
-        "spam_optimized", "srm_optimized"
+        "spam_optimized", "srm_optimized", "audio_optimized",
+        "spam_full", "srm_full", "cnn_full"
     }
 
 
 def test_model_status():
     models = list_models()
 
-    assert len(models) == 6
+    assert len(models) == 10
 
     for model in models:
         assert model["available"] == (
@@ -139,7 +140,7 @@ def test_valid_audio(sample_audio):
 # 4. REAL MODEL INFERENCE
 # ========================================
 
-@pytest.mark.parametrize("model", ["spam", "srm", "audio"])
+@pytest.mark.parametrize("model", ["spam", "srm", "audio", "cnn", "cnn_full"])
 def test_model_inference(model, sample_image, sample_audio):
     path = (
         sample_audio if model == "audio"
@@ -162,7 +163,7 @@ def test_model_inference(model, sample_image, sample_audio):
 # 5. END-TO-END UPLOAD
 # ========================================
 
-@pytest.mark.parametrize("model", ["spam", "srm", "audio"])
+@pytest.mark.parametrize("model", ["spam", "srm", "audio", "cnn", "cnn_full"])
 def test_upload_prediction(
     client, model, sample_image, sample_audio
 ):

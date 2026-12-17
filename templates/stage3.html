@@ -1,0 +1,513 @@
+<section class="panel benchmark-panel" id="stage3-evaluation">
+
+    <div class="benchmark-heading">
+        <h2>08. Đánh giá mô hình Stage 3</h2>
+        <span class="benchmark-version">STAGE 3 - FULL DATASET</span>
+    </div>
+
+    {% if stage3 %}
+
+    <p class="benchmark-description">
+        Kết quả đánh giá trên tập Test nội bộ.
+        Các cấu hình được lựa chọn theo Balanced Accuracy
+        trên tập Validation.
+    </p>
+
+    <div class="benchmark-stats">
+
+        <div>
+            <span>Image Test Samples</span>
+            <strong>{{ stage3.image_test_samples }}</strong>
+        </div>
+
+        <div>
+            <span>Audio Test Samples</span>
+            <strong>{{ stage3.audio_test_samples }}</strong>
+        </div>
+
+        <div>
+            <span>Strict Verified Models</span>
+            <strong>
+                {{ stage3.verified_models }}/{{ stage3.total_models }}
+            </strong>
+        </div>
+
+        <div>
+            <span>Assessed Predictions</span>
+            <strong>{{ stage3.assessed_predictions }}</strong>
+        </div>
+
+    </div>
+
+    {% for modality, title in [
+        ("image", "Stage 3 - Image Models"),
+        ("audio", "Stage 3 - Audio Models")
+    ] %}
+
+    {% set rows = stage3[modality] %}
+
+    <details class="benchmark-group" open>
+
+        <summary>{{ title }}</summary>
+
+        <div class="benchmark-body">
+
+            <h3>Kết quả đánh giá trên Test</h3>
+
+            <div class="benchmark-table-wrap">
+
+                <table class="benchmark-table">
+
+                    <thead>
+                        <tr>
+                            <th>Model</th>
+                            <th>Experiment</th>
+                            <th>Samples</th>
+                            <th>Accuracy</th>
+                            <th>Precision</th>
+                            <th>Recall</th>
+                            <th>F1</th>
+                            <th>ROC-AUC</th>
+                            <th>Val BA</th>
+                            <th>Test BA</th>
+                            <th>Specificity</th>
+                            <th>FPR</th>
+                            <th>Threshold</th>
+                            <th>Verification</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for model in rows %}
+                        <tr>
+
+                            <td>{{ model.name }}</td>
+                            <td>{{ model.experiment }}</td>
+                            <td>{{ model.test.samples }}</td>
+
+                            {% for key in [
+                                "accuracy",
+                                "precision",
+                                "recall",
+                                "f1"
+                            ] %}
+                            <td>
+                                {{ "%.2f" | format(model.test[key] * 100) }}%
+                            </td>
+                            {% endfor %}
+
+                            <td>
+                                {{ "%.4f" | format(model.test.roc_auc) }}
+                            </td>
+
+                            <td>
+                                {{ "%.2f" | format(
+                                    model.validation.balanced_accuracy * 100
+                                ) }}%
+                            </td>
+
+                            {% for key in [
+                                "balanced_accuracy",
+                                "specificity",
+                                "fpr"
+                            ] %}
+                            <td>
+                                {{ "%.2f" | format(model.test[key] * 100) }}%
+                            </td>
+                            {% endfor %}
+
+                            <td>
+                                {{ "%.6f" | format(model.test.threshold) }}
+                            </td>
+
+                            <td>
+                                {% if model.deployment_status == "PASS_WITH_WARNING" %}
+                                <span class="status pending">PASS_WITH_WARNING</span>
+                                {% elif model.verified %}
+                                <span class="status ready">Verified</span>
+                                {% else %}
+                                <span class="status pending">Pending</span>
+                                {% endif %}
+                            </td>
+
+                        </tr>
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <h3>So sánh Balanced Accuracy</h3>
+
+            {% for model in rows %}
+
+            <div class="benchmark-bar-item">
+
+                <div class="benchmark-bar-label">
+
+                    <span>
+                        {{ model.name }}
+                        {% if model.deployment_status == "PASS_WITH_WARNING" %}
+                        - GPU result / CPU warning
+                        {% elif not model.verified %}
+                        - Research result
+                        {% endif %}
+                    </span>
+
+                    <strong>
+                        {{ "%.2f" | format(
+                            model.test.balanced_accuracy * 100
+                        ) }}%
+                    </strong>
+
+                </div>
+
+                <div class="benchmark-track">
+
+                    <div class="benchmark-fill"
+                         style="width: {{ model.test.balanced_accuracy * 100 }}%">
+                    </div>
+
+                    <div class="random-marker"></div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+            <h3>So sánh False Positive Rate</h3>
+
+            {% for model in rows %}
+
+            <div class="benchmark-bar-item">
+
+                <div class="benchmark-bar-label">
+
+                    <span>{{ model.name }}</span>
+
+                    <strong>
+                        {{ "%.2f" | format(model.test.fpr * 100) }}%
+                    </strong>
+
+                </div>
+
+                <div class="benchmark-track">
+
+                    <div class="stage3-fpr-fill"
+                         style="width: {{ model.test.fpr * 100 }}%">
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+            <h3>Confusion Matrix</h3>
+
+            <div class="stage3-confusion-grid">
+
+                {% for model in rows %}
+
+                <div class="stage3-confusion-card">
+
+                    <h4>{{ model.name }}</h4>
+
+                    <table class="stage3-confusion-table">
+
+                        <thead>
+                            <tr>
+                                <th>Actual / Predicted</th>
+                                <th>Cover</th>
+                                <th>Stego</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr>
+                                <th>Cover</th>
+                                <td class="cm-correct">
+                                    TN: {{ model.test.tn }}
+                                </td>
+                                <td class="cm-error">
+                                    FP: {{ model.test.fp }}
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th>Stego</th>
+                                <td class="cm-error">
+                                    FN: {{ model.test.fn }}
+                                </td>
+                                <td class="cm-correct">
+                                    TP: {{ model.test.tp }}
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                    {% if model.deployment_status == "PASS_WITH_WARNING" %}
+                    <small>Kết quả GPU gốc; CPU phát sinh thêm 1 FP.</small>
+                    {% elif not model.verified %}
+                    <small>Kết quả nghiên cứu chưa xác minh inference.</small>
+                    {% endif %}
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </details>
+
+    {% endfor %}
+
+    <details class="benchmark-group" open>
+
+        <summary>Inference Consistency - System Integration</summary>
+
+        <div class="benchmark-body">
+
+            <p class="benchmark-description">
+                Đối chiếu kết quả dự đoán từ Unified Inference Engine
+                với kết quả thực nghiệm gốc.
+            </p>
+
+            <div class="benchmark-table-wrap">
+
+                <table class="benchmark-table">
+
+                    <thead>
+                        <tr>
+                            <th>Model</th>
+                            <th>Samples</th>
+                            <th>Score Match</th>
+                            <th>Label Match</th>
+                            <th>Max Score Difference</th>
+                            <th>Mean (ms)</th>
+                            <th>P95 (ms)</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for model in stage3.models %}
+
+                        <tr>
+
+                            <td>{{ model.name }}</td>
+
+                            {% if model.verification %}
+
+                            {% set v = model.verification %}
+
+                            <td>{{ v.total_samples }}</td>
+
+                            <td>
+                                {{ v.score_matches }}/{{ v.total_samples }}
+                            </td>
+
+                            <td>
+                                {{ v.label_matches }}/{{ v.total_samples }}
+                            </td>
+
+                            <td>
+                                {{ "%.3e" | format(v.max_score_difference) }}
+                            </td>
+
+                            <td>
+                                {{ "%.2f" | format(v.mean_inference_ms) }}
+                            </td>
+
+                            <td>
+                                {{ "%.2f" | format(v.p95_inference_ms) }}
+                            </td>
+
+                            <td>
+                                {% if model.deployment_status == "PASS_WITH_WARNING" %}
+                                <span class="status pending">PASS_WITH_WARNING</span>
+                                <small>Strict: FAIL</small>
+                                {% else %}
+                                <span class="status ready">PASS</span>
+                                {% endif %}
+                            </td>
+
+                            {% else %}
+
+                            <td colspan="6">N/A - Chưa xác minh inference</td>
+
+                            <td>
+                                <span class="status pending">Pending</span>
+                            </td>
+
+                            {% endif %}
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="benchmark-note">
+
+                <strong>Ý nghĩa của kiểm chứng hệ thống</strong>
+
+                <p>
+                    Score Match và Label Match phản ánh tính nhất quán
+                    giữa hệ thống triển khai và kết quả thực nghiệm,
+                    không phải độ chính xác phân loại.
+                    Thời gian inference không bao gồm toàn bộ
+                    thời gian xử lý yêu cầu web.
+                </p>
+
+            </div>
+
+        </div>
+
+    </details>
+
+    {% for model in stage3.models %}
+    {% if model.deployment_status == "PASS_WITH_WARNING" %}
+
+    {% set cpu = model.verification.engine_metrics %}
+
+    <details class="benchmark-group" open>
+
+        <summary>CNN Full E1 - GPU vs CPU Deployment</summary>
+
+        <div class="benchmark-body">
+
+            <p class="benchmark-description">
+                So sánh kết quả nghiên cứu gốc của TV3
+                và kết quả thực thi trên Unified Inference Engine.
+                Cùng 4500 ảnh Test và cùng threshold.
+            </p>
+
+            <div class="benchmark-table-wrap">
+
+                <table class="benchmark-table">
+
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>TV3 GPU</th>
+                            <th>Engine CPU</th>
+                            <th>Difference (pp)</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for key, title in [
+                            ("accuracy", "Accuracy"),
+                            ("precision", "Precision"),
+                            ("recall", "Recall"),
+                            ("f1", "F1-score"),
+                            ("roc_auc", "ROC-AUC"),
+                            ("balanced_accuracy", "Balanced Accuracy"),
+                            ("specificity", "Specificity"),
+                            ("fpr", "False Positive Rate")
+                        ] %}
+                        <tr>
+                            <td>{{ title }}</td>
+                            <td>{{ "%.4f" | format(model.test[key] * 100) }}%</td>
+                            <td>{{ "%.4f" | format(cpu[key] * 100) }}%</td>
+                            <td>{{ "%+.4f" | format(
+                                (cpu[key] - model.test[key]) * 100
+                            ) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="benchmark-note">
+                <strong>Deployment assessment: PASS_WITH_WARNING</strong>
+
+                <p>
+                    Strict consistency: FAIL.
+                    Label agreement: 4499/4500.
+                    CPU: TN={{ cpu.tn }},
+                    FP={{ cpu.fp }},
+                    FN={{ cpu.fn }},
+                    TP={{ cpu.tp }}.
+                </p>
+
+                <p>
+                    Sai lệch một nhãn tại ngưỡng phân loại.
+                    Chưa xác định chính xác nguyên nhân sai số
+                    giữa hai môi trường thực thi.
+                    Kết quả GPU gốc không bị thay đổi.
+                </p>
+            </div>
+
+        </div>
+
+    </details>
+
+    {% endif %}
+    {% endfor %}
+
+    <div class="benchmark-note">
+
+        <strong>Nhận xét và giới hạn Stage 3</strong>
+
+        <p>
+            Các mô hình ảnh và âm thanh được đánh giá riêng.
+            Balanced Accuracy giúp xem xét hiệu suất trên cả hai lớp
+            Cover và Stego khi dữ liệu mất cân bằng.
+        </p>
+
+        <p>
+            SRM Full E3 sử dụng lại mô hình E0 và tối ưu ngưỡng
+            phân loại trên Validation.
+            Audio E4 vẫn có ROC-AUC gần 0.5,
+            cho thấy khả năng phân biệt còn hạn chế.
+        </p>
+
+        {% if "cnn_full" in stage3.warning_models %}
+        <p>
+            CNN Full E1 đã được đánh giá triển khai trên CPU.
+            Score khớp 4500/4500 trong dung sai 0.001;
+            nhãn khớp 4499/4500.
+            Một ảnh Cover nằm sát threshold bị đổi nhãn.
+            Kiểm chứng tuyệt đối: FAIL.
+            Đánh giá triển khai: PASS_WITH_WARNING.
+            Tiêu chí chấp nhận triển khai được bổ sung sau thực nghiệm.
+            Threshold và checkpoint được giữ nguyên.
+        </p>
+        {% endif %}
+
+        {% if "cnn_full" in stage3.pending_models %}
+
+        <p>
+            CNN Full E1 hiện chỉ hiển thị kết quả nghiên cứu.
+            Chưa hoàn tất xác minh checkpoint và inference độc lập.
+        </p>
+
+        {% endif %}
+
+    </div>
+
+    {% else %}
+
+    <p>Chưa có dữ liệu Stage 3 khả dụng.</p>
+
+    {% endif %}
+
+</section>

@@ -176,7 +176,7 @@ def load_model_checkpoint(
     if not ckpt_path.is_file():
         raise FileNotFoundError(f"Khong tim thay checkpoint: {ckpt_path}")
 
-    checkpoint = torch.load(ckpt_path, map_location=device, weights_only=False)
+    checkpoint = torch.load(ckpt_path, map_location=device, weights_only=True)
     config: Dict[str, Any] = dict(checkpoint.get("config", {})) if isinstance(checkpoint, dict) else {}
 
     if config_path is not None:

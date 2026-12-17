@@ -1,0 +1,13 @@
+{
+  "model_id": "spam_full",
+  "threshold": 0.6686973571777344,
+  "total_samples": 4500,
+  "score_matches": 4500,
+  "label_matches": 4500,
+  "max_score_difference": 2.979812618875144e-08,
+  "mean_inference_ms": 2.1166462891085556,
+  "median_inference_ms": 1.6566775000228517,
+  "p95_inference_ms": 4.226054200285036,
+  "total_time_sec": 166.028183893,
+  "status": "PASS"
+}

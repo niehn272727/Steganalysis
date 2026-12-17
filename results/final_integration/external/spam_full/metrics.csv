@@ -1,0 +1,2 @@
+model_id,model_name,modality,source,samples,groups,threshold,tn,fp,specificity,fpr,mean_inference_ms,median_inference_ms,p95_inference_ms,total_time_sec,evaluation_scope,status
+spam_full,SPAM-686 + XGBoost (Full E3),image,BOWS2,50,50,0.6686973571777344,16,34,0.32,0.68,2.7390815000944713,1.9261639999967883,4.710170550515612,0.14793294100036292,cover_only,PASS

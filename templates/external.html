@@ -217,6 +217,11 @@
 
                         <img src="{{ url_for('external_figure', filename=filename) }}"
                              alt="{{ caption }}"
+                             {% set dims = figure_dimensions("external", filename) %}
+                             {% if dims %}
+                             width="{{ dims[0] }}"
+                             height="{{ dims[1] }}"
+                             {% endif %}
                              loading="lazy">
                     </a>
 

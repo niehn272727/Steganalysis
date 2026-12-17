@@ -1,0 +1,11 @@
+{
+  "evaluation_scope": "cover_only",
+  "image_cover_samples": 50,
+  "audio_cover_samples": 50,
+  "unique_samples": 100,
+  "models_evaluated": 10,
+  "total_predictions": 500,
+  "pending_models": [],
+  "external_stego_available": false,
+  "status": "COMPLETE"
+}

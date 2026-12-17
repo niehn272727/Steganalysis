@@ -1,0 +1,12 @@
+group,reference,candidate,reference_samples,candidate_samples,common_samples,missing_samples,extra_samples,label_or_group_mismatches,status
+image_pilot,spam,srm,81,81,81,0,0,0,PASS
+image_pilot,spam,cnn,81,81,81,0,0,0,PASS
+image_pilot,spam,spam_optimized,81,81,81,0,0,0,PASS
+image_pilot,spam,srm_optimized,81,81,81,0,0,0,PASS
+image_full,spam_full,srm_full,4500,4500,4500,0,0,0,PASS
+image_full,spam_full,cnn_full,4500,4500,4500,0,0,0,PASS
+image_full,spam_full,cnn_baseline_tv5,4500,4500,4500,0,0,0,PASS
+audio_full,audio,audio_extended,3060,3060,3060,0,0,0,PASS
+audio_full,audio,audio_optimized,3060,3060,3060,0,0,0,PASS
+audio_full,audio,audio_system,3060,3060,3060,0,0,0,PASS
+audio_full,audio,audio_extended_system,3060,3060,3060,0,0,0,PASS

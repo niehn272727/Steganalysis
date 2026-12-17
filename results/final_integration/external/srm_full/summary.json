@@ -1,0 +1,19 @@
+{
+  "model_id": "srm_full",
+  "model_name": "Full SRM + XGBoost (Full E3)",
+  "modality": "image",
+  "source": "BOWS2",
+  "samples": 50,
+  "groups": 50,
+  "threshold": 0.6683765053749084,
+  "tn": 18,
+  "fp": 32,
+  "specificity": 0.36,
+  "fpr": 0.64,
+  "mean_inference_ms": 67.12463388001197,
+  "median_inference_ms": 63.25326499973016,
+  "p95_inference_ms": 87.3194538997268,
+  "total_time_sec": 3.366366348000156,
+  "evaluation_scope": "cover_only",
+  "status": "PASS"
+}

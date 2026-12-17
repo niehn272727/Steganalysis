@@ -1,0 +1,2 @@
+model_id,model_name,modality,source,samples,groups,threshold,tn,fp,specificity,fpr,mean_inference_ms,median_inference_ms,p95_inference_ms,total_time_sec,evaluation_scope,status
+audio_optimized,Audio XGBoost (E4 Optimized),audio,LibriSpeech-test-clean,50,40,0.5009183883666992,22,28,0.44,0.56,27.96610511995823,23.698368499935896,45.462415400288585,1.4038832810001622,cover_only,PASS

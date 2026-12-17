@@ -1,0 +1,13 @@
+{
+  "model_id": "srm_full",
+  "threshold": 0.6683765053749084,
+  "total_samples": 4500,
+  "score_matches": 4500,
+  "label_matches": 4500,
+  "max_score_difference": 2.979812618875144e-08,
+  "mean_inference_ms": 60.364984575779395,
+  "median_inference_ms": 57.121179500200014,
+  "p95_inference_ms": 78.5522352000271,
+  "total_time_sec": 279.8941927709998,
+  "status": "PASS"
+}

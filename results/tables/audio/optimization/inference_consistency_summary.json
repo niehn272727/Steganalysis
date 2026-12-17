@@ -1,0 +1,14 @@
+{
+  "model_name": "Audio XGBoost E4_weighted_ba",
+  "threshold": 0.5009183883666992,
+  "total_samples": 3060,
+  "score_tolerance": 1e-06,
+  "score_matches": 3060,
+  "label_matches": 3060,
+  "max_score_difference": 2.9739379847626424e-08,
+  "mean_inference_ms": 9.289959305514536,
+  "median_inference_ms": 7.11208299799182,
+  "p95_inference_ms": 16.814087499369627,
+  "total_verification_sec": 28.46383616700041,
+  "status": "PASS"
+}

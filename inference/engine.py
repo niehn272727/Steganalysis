@@ -41,12 +41,44 @@ MODEL_REGISTRY = {
             "models/image_ml_optimization/pilot/srm/E3_baseline_ba/srm_xgboost_config.json",
         ],
     },
+    "spam_full": {
+        "name": "SPAM-686 + XGBoost (Full E3)",
+        "modality": "image",
+        "files": [
+            "models/image_ml_optimization/full/spam/E3_baseline_ba/spam_xgboost.json",
+            "models/image_ml_optimization/full/spam/E3_baseline_ba/spam_xgboost_config.json",
+        ],
+    },
+    "srm_full": {
+        "name": "Full SRM + XGBoost (Full E3)",
+        "modality": "image",
+        "files": [
+            "models/image_ml_optimization/full/srm/E0_baseline_f1/srm_xgboost.json",
+            "models/image_ml_optimization/full/srm/E3_baseline_ba/srm_xgboost_config.json",
+        ],
+    },
     "cnn": {
         "name": "Yedroudj-Net",
         "modality": "image",
         "files": [
             "models/image_cnn/best_model.pth",
             "models/image_cnn/yedroudj_config.json",
+        ],
+    },
+    "cnn_full": {
+        "name": "Yedroudj-Net (Full E1)",
+        "modality": "image",
+        "files": [
+            "models/image_cnn_optimization/E1_balanced_full/best_model.pth",
+            "models/image_cnn_optimization/E1_balanced_full/yedroudj_config.json",
+        ],
+    },
+    "audio_optimized": {
+        "name": "Audio XGBoost (E4 Optimized)",
+        "modality": "audio",
+        "files": [
+            "models/audio_optimization/E4_weighted_ba/audio_xgboost.json",
+            "models/audio_optimization/E4_weighted_ba/audio_config.json",
         ],
     },
     "audio": {
@@ -88,7 +120,7 @@ def list_models():
     return models
 
 
-@lru_cache(maxsize=6)
+@lru_cache(maxsize=10)
 def get_detector(model_id):
     missing = missing_files(model_id)
 
@@ -127,12 +159,48 @@ def get_detector(model_id):
             n_jobs=2,
         )
 
+    if model_id in {"spam_full", "srm_full"}:
+        from models.predict_image_ml import ImageMLDetector
+
+        feature = "spam" if model_id == "spam_full" else "srm"
+        files = MODEL_REGISTRY[model_id]["files"]
+
+        return ImageMLDetector(
+            model_dir=(ROOT_DIR / files[0]).parent,
+            feature_extractor=feature,
+            n_jobs=2,
+            model_path=ROOT_DIR / files[0],
+            config_path=ROOT_DIR / files[1],
+        )
+
     if model_id == "cnn":
         from models.predict_image_cnn import ImageCNNDetector
 
         return ImageCNNDetector(
             model_dir=ROOT_DIR / "models/image_cnn",
             device="cpu",
+        )
+
+    if model_id == "cnn_full":
+        from models.predict_image_cnn import ImageCNNDetector
+
+        files = MODEL_REGISTRY[model_id]["files"]
+
+        return ImageCNNDetector(
+            model_dir=(ROOT_DIR / files[0]).parent,
+            checkpoint_path=ROOT_DIR / files[0],
+            config_path=ROOT_DIR / files[1],
+            device="cpu",
+        )
+
+    if model_id == "audio_optimized":
+        from inference.audio_detector import AudioDetector
+
+        files = MODEL_REGISTRY[model_id]["files"]
+
+        return AudioDetector(
+            model_path=ROOT_DIR / files[0],
+            config_path=ROOT_DIR / files[1],
         )
 
     if model_id == "audio":
@@ -159,7 +227,14 @@ def predict_file(file_path, model_id) -> Prediction:
 
     prediction = detector.predict(str(file_path))
 
-    if model_id in {"spam_optimized", "srm_optimized"}:
+    if model_id in {
+        "spam_optimized",
+        "srm_optimized",
+        "audio_optimized",
+        "spam_full",
+        "srm_full",
+        "cnn_full",
+    }:
         return Prediction(
             label=prediction.label,
             score=prediction.score,
