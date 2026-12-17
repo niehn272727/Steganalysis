@@ -2918,14 +2918,14 @@ He thong da duoc xac minh kha nang trien khai lai tu ma nguon sach, voi dieu kie
 
 Final system integration status: PASS_WITH_WARNING.
 
-## Final UI - Desktop and Mobile Responsive Verification
+## 32. Final UI - Desktop and Mobile Responsive Verification
 
-### 1. Muc tieu
+### 32.1. Muc tieu
 
 Kiem tra giao dien StegaDetect sau khi tich hop day du
 10 cau hinh mo hinh, ket qua Stage 3 va External Benchmark.
 
-### 2. Moi truong kiem thu
+### 32.2. Moi truong kiem thu
 
 - Deployment: GitHub Codespaces.
 - Backend: Flask.
@@ -2936,7 +2936,7 @@ Kiem tra giao dien StegaDetect sau khi tich hop day du
 - Mobile viewport: 390 x 844 pixels.
 - Test date: 2026-12-17.
 
-### 3. Kiem tra giao dien
+### 32.3. Kiem tra giao dien
 
 | Hang muc | Ket qua |
 |---|---|
@@ -2961,7 +2961,7 @@ Kiem tra giao dien StegaDetect sau khi tich hop day du
 
 Tong ket checklist: 18/18 PASS.
 
-### 4. Kiem thu phan tich tren Mobile
+### 32.4. Kiem thu phan tich tren Mobile
 
 - Input: cover_3.pgm.
 - Model: SPAM-686 + XGBoost (Full E3).
@@ -2980,7 +2980,7 @@ Tong ket checklist: 18/18 PASS.
 Diem du doan nho hon nguong phan loai.
 He thong tra ve nhan Cover dung voi nhan thuc te.
 
-### 5. Kiem tra Responsive Layout
+### 32.5. Kiem tra Responsive Layout
 
 - Cac the thong tin tu sap xep theo kich thuoc man hinh.
 - Danh sach mo hinh chuyen sang bo cuc mot cot.
@@ -2991,7 +2991,7 @@ He thong tra ve nhan Cover dung voi nhan thuc te.
 - Khong ghi nhan loi tran khung nghiem trong
   trong cac khu vuc da kiem tra.
 
-### 6. Kiem tra so lieu hien thi
+### 32.6. Kiem tra so lieu hien thi
 
 - Available models: 10/10.
 - Stage 3 Image Test: 4500 samples.
@@ -3007,7 +3007,7 @@ He thong tra ve nhan Cover dung voi nhan thuc te.
 - External Final Predictions: 500.
 - External Cover Evaluation: COMPLETE.
 
-### 7. Gioi han kiem thu
+### 32.7. Gioi han kiem thu
 
 - Mobile duoc kiem tra bang Chrome DevTools,
   chua kiem thu tren thiet bi di dong that.
@@ -3018,7 +3018,7 @@ He thong tra ve nhan Cover dung voi nhan thuc te.
 - External Benchmark hien chi co du lieu Cover.
 - Canh bao sai lech GPU/CPU cua CNN duoc giu nguyen.
 
-### 8. Ket luan
+### 32.8. Ket luan
 
 Final UI Verification: PASS.
 Responsive UI Verification: PASS.
