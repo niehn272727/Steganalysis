@@ -75,18 +75,35 @@ def name(row):
 
 
 def research_note(fig, rows):
-    if any(
-        r["model_id"] == "cnn_full"
-        and r.get("status") == "research_only"
-        for r in rows
-    ):
-        fig.text(
-            0.5, 0.01,
-            "* CNN Full E1: research result; "
-            "integrated inference pending.",
-            ha="center",
-            fontsize=9,
+    cnn = next(
+        (r for r in rows if r["model_id"] == "cnn_full"),
+        None,
+    )
+
+    if cnn is None:
+        return
+
+    status = cnn.get("status")
+
+    if status == "deployment_with_warning":
+        note = (
+            "* CNN Full E1: original GPU metrics; "
+            "CPU deployment PASS_WITH_WARNING (4499/4500 labels)."
         )
+    elif status == "research_only":
+        note = (
+            "* CNN Full E1: research result; "
+            "integrated inference pending."
+        )
+    else:
+        note = "* CNN Full E1: original GPU metrics."
+
+    fig.text(
+        0.5, 0.01,
+        note,
+        ha="center",
+        fontsize=9,
+    )
 
 
 def metric_comparison(rows, title, filename):
@@ -124,7 +141,9 @@ def metric_comparison(rows, title, filename):
             linewidth=0.3,
         )
 
-        if row.get("status") == "research_only":
+        if row.get("status") in (
+            "research_only", "deployment_with_warning"
+        ):
             for bar in bars:
                 bar.set_hatch("//")
 
@@ -170,7 +189,9 @@ def single_metric(
     )
 
     for bar, row in zip(bars, rows):
-        if row.get("status") == "research_only":
+        if row.get("status") in (
+            "research_only", "deployment_with_warning"
+        ):
             bar.set_hatch("//")
 
     ax.bar_label(

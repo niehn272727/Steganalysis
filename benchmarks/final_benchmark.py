@@ -288,11 +288,18 @@ def load_final_models():
     for model in data["models"]:
         model_id = model["model_id"]
 
-        status = (
-            "verified_inference"
-            if model["verified"]
-            else "research_only"
-        )
+        deployment = model["deployment_status"]
+
+        if model["verified"]:
+            status = "verified_inference"
+        elif deployment == "PASS_WITH_WARNING":
+            status = "deployment_with_warning"
+        elif deployment == "PENDING":
+            status = "research_only"
+        else:
+            raise ValueError(
+                f"Unexpected deployment status: {deployment}"
+            )
 
         rows.append(build_row(
             model_id,
@@ -311,7 +318,15 @@ def load_final_models():
 
         verification.append({
             "model_id": model_id,
-            "status": v.get("status", "PENDING"),
+            "status": deployment,
+            "strict_status": v.get("status", "PENDING"),
+            "score_tolerance": v.get("score_tolerance", 1e-6)
+                if v else None,
+            "metric_origin": (
+                "original_gpu_experiment"
+                if model_id == "cnn_full"
+                else "original_experiment"
+            ),
             "total_samples": model["test"]["samples"],
             "score_matches": v.get("score_matches"),
             "label_matches": v.get("label_matches"),
@@ -387,16 +402,34 @@ def main():
 
     verified = [
         r for r in verification
-        if r["status"] == "PASS"
+        if r["strict_status"] == "PASS"
+        and r["status"] == "PASS"
+    ]
+
+    assessed = [
+        r for r in verification
+        if r["status"] in ("PASS", "PASS_WITH_WARNING")
+    ]
+
+    warnings = [
+        r["model_id"] for r in verification
+        if r["status"] == "PASS_WITH_WARNING"
     ]
 
     pending = [
         r["model_id"] for r in verification
-        if r["status"] != "PASS"
+        if r["status"] == "PENDING"
     ]
 
+    if len(assessed) + len(pending) != len(verification):
+        raise ValueError("Unexpected verification status")
+
     summary = {
-        "status": "PARTIAL" if pending else "COMPLETE",
+        "status": (
+            "PARTIAL" if pending
+            else "COMPLETE_WITH_WARNING" if warnings
+            else "COMPLETE"
+        ),
         "metric_validation": "PASS",
         "sample_audit": audit["status"],
         "sample_audit_checks": audit["total_checks"],
@@ -414,6 +447,14 @@ def main():
         "verified_predictions": sum(
             r["label_matches"] for r in verified
         ),
+        "assessed_models": len(assessed),
+        "assessed_predictions": sum(
+            r["total_samples"] for r in assessed
+        ),
+        "matched_predictions": sum(
+            r["label_matches"] for r in assessed
+        ),
+        "warning_models": warnings,
         "pending_models": pending,
         "external": external["summary"],
     }

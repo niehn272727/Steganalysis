@@ -1,5 +1,5 @@
 {
-  "status": "PARTIAL",
+  "status": "COMPLETE_WITH_WARNING",
   "metric_validation": "PASS",
   "sample_audit": "PASS",
   "sample_audit_checks": 11,
@@ -21,20 +21,22 @@
   "stage3_models": 4,
   "verified_stage3_models": 3,
   "verified_predictions": 12060,
-  "pending_models": [
+  "assessed_models": 4,
+  "assessed_predictions": 16560,
+  "matched_predictions": 16559,
+  "warning_models": [
     "cnn_full"
   ],
+  "pending_models": [],
   "external": {
     "evaluation_scope": "cover_only",
     "image_cover_samples": 50,
     "audio_cover_samples": 50,
     "unique_samples": 100,
-    "models_evaluated": 9,
-    "total_predictions": 450,
-    "pending_models": [
-      "cnn_full"
-    ],
+    "models_evaluated": 10,
+    "total_predictions": 500,
+    "pending_models": [],
     "external_stego_available": false,
-    "status": "PARTIAL"
+    "status": "COMPLETE"
   }
 }

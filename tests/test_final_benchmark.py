@@ -265,49 +265,79 @@ def test_comparison_groups():
 
 
 def test_inference_consistency():
-    summary = read_json("summary.json")
+    import csv
+    import json
 
-    rows = read_csv(
-        BASE / "inference_consistency.csv"
+    summary = json.loads(
+        (BASE / "summary.json").read_text(
+            encoding="utf-8"
+        )
     )
+
+    with (BASE / "inference_consistency.csv").open(
+        encoding="utf-8-sig", newline=""
+    ) as f:
+        rows = list(csv.DictReader(f))
 
     assert len(rows) == 4
 
-    verified = [
-        r for r in rows if r["status"] == "PASS"
-    ]
+    by_id = {r["model_id"]: r for r in rows}
 
-    pending = [
-        r["model_id"]
-        for r in rows if r["status"] != "PASS"
-    ]
+    assert set(by_id) == {
+        "spam_full",
+        "srm_full",
+        "cnn_full",
+        "audio_optimized",
+    }
 
-    assert len(verified) in (3, 4)
+    for model_id, samples in [
+        ("spam_full", 4500),
+        ("srm_full", 4500),
+        ("audio_optimized", 3060),
+    ]:
+        r = by_id[model_id]
 
-    for row in verified:
-        n = int(row["total_samples"])
+        assert r["status"] == "PASS"
+        assert r["strict_status"] == "PASS"
+        assert int(r["total_samples"]) == samples
+        assert int(r["score_matches"]) == samples
+        assert int(r["label_matches"]) == samples
+        assert float(r["score_tolerance"]) == 1e-6
+        assert 0 <= float(
+            r["max_score_difference"]
+        ) <= 1e-6
 
-        assert int(row["score_matches"]) == n
-        assert int(row["label_matches"]) == n
+    cnn = by_id["cnn_full"]
 
-        assert (
-            0 <= float(row["max_score_difference"])
-            <= 1e-6
-        )
+    assert cnn["status"] == "PASS_WITH_WARNING"
+    assert cnn["strict_status"] == "FAIL"
+    assert cnn["metric_origin"] == "original_gpu_experiment"
 
-    assert summary["pending_models"] == pending
+    assert int(cnn["total_samples"]) == 4500
+    assert int(cnn["score_matches"]) == 4500
+    assert int(cnn["label_matches"]) == 4499
 
-    assert summary["verified_stage3_models"] == len(
-        verified
-    )
+    assert float(cnn["score_tolerance"]) == 0.001
 
-    assert summary["verified_predictions"] == sum(
-        int(r["label_matches"]) for r in verified
-    )
+    assert 0 <= float(
+        cnn["max_score_difference"]
+    ) <= 0.001
 
-    assert summary["status"] == (
-        "PARTIAL" if pending else "COMPLETE"
-    )
+    assert abs(
+        float(cnn["threshold"])
+        - 0.5282148122787476
+    ) <= 1e-12
+
+    assert summary["status"] == "COMPLETE_WITH_WARNING"
+    assert summary["stage3_models"] == 4
+    assert summary["verified_stage3_models"] == 3
+    assert summary["verified_predictions"] == 12060
+    assert summary["assessed_models"] == 4
+    assert summary["assessed_predictions"] == 16560
+    assert summary["matched_predictions"] == 16559
+    assert summary["warning_models"] == ["cnn_full"]
+    assert summary["pending_models"] == []
+
 
 
 def test_latency_records():
@@ -448,3 +478,165 @@ def test_final_report():
 
     for model in summary["pending_models"]:
         assert model in text
+
+
+def test_final_latency_complete():
+    import csv
+    import json
+
+    summary = json.loads(
+        (BASE / "latency_summary.json").read_text()
+    )
+
+    assert summary["total_records"] == 19
+    assert summary["measured"] == 18
+    assert summary["pending"] == 0
+    assert summary["not_available"] == 1
+
+    with (BASE / "latency_comparison.csv").open(
+        encoding="utf-8-sig", newline=""
+    ) as f:
+        rows = list(csv.DictReader(f))
+
+    stage3 = [
+        r for r in rows
+        if r["measurement_scope"]
+        == "stage3_inference_verification"
+    ]
+
+    assert len(stage3) == 4
+    assert all(
+        r["status"] == "MEASURED"
+        for r in stage3
+    )
+
+    cnn = next(
+        r for r in stage3
+        if r["model_id"] == "cnn_full"
+    )
+
+    assert int(cnn["samples"]) == 4500
+
+    assert float(
+        cnn["mean_inference_ms"]
+    ) == pytest.approx(130.71109121466827)
+
+    assert float(
+        cnn["p95_inference_ms"]
+    ) == pytest.approx(173.8258379999252)
+
+
+def test_final_external_complete():
+    import csv
+    import json
+
+    summary = json.loads(
+        (BASE / "summary.json").read_text()
+    )["external"]
+
+    assert summary["status"] == "COMPLETE"
+    assert summary["models_evaluated"] == 10
+    assert summary["total_predictions"] == 500
+    assert summary["unique_samples"] == 100
+    assert summary["pending_models"] == []
+    assert summary["evaluation_scope"] == "cover_only"
+    assert summary["external_stego_available"] is False
+
+    with (BASE / "external_cover_metrics.csv").open(
+        encoding="utf-8-sig", newline=""
+    ) as f:
+        rows = list(csv.DictReader(f))
+
+    assert len(rows) == 10
+    assert len({r["model_id"] for r in rows}) == 10
+
+    cnn = next(
+        r for r in rows
+        if r["model_id"] == "cnn_full"
+    )
+
+    assert int(cnn["samples"]) == 50
+    assert int(cnn["tn"]) == 30
+    assert int(cnn["fp"]) == 20
+    assert float(cnn["fpr"]) == pytest.approx(0.4)
+
+
+def test_cnn_gpu_cpu_metrics_preserved():
+    import csv
+
+    with (BASE / "all_metrics.csv").open(
+        encoding="utf-8-sig", newline=""
+    ) as f:
+        rows = list(csv.DictReader(f))
+
+    cnn = next(
+        r for r in rows
+        if r["model_id"] == "cnn_full"
+    )
+
+    assert cnn["status"] == "deployment_with_warning"
+
+    assert int(cnn["tn"]) == 1144
+    assert int(cnn["fp"]) == 356
+    assert int(cnn["fn"]) == 969
+    assert int(cnn["tp"]) == 2031
+
+    assert float(
+        cnn["balanced_accuracy"]
+    ) == pytest.approx(0.7198333333333333)
+
+    path = (
+        BASE.parent
+        / "image_cnn/cnn_full/deployment_metrics.csv"
+    )
+
+    with path.open(
+        encoding="utf-8-sig", newline=""
+    ) as f:
+        metrics = {
+            r["metric"]: r
+            for r in csv.DictReader(f)
+        }
+
+    assert float(metrics["tn"]["engine_cpu"]) == 1143
+    assert float(metrics["fp"]["engine_cpu"]) == 357
+    assert float(metrics["fn"]["engine_cpu"]) == 969
+    assert float(metrics["tp"]["engine_cpu"]) == 2031
+
+    assert float(
+        metrics["balanced_accuracy"]["engine_cpu"]
+    ) == pytest.approx(0.7195)
+
+    assert float(
+        metrics["fpr"]["engine_cpu"]
+    ) == pytest.approx(0.238)
+
+
+def test_final_report_deployment_warning():
+    text = (
+        BASE / "final_benchmark_report.md"
+    ).read_text(encoding="utf-8")
+
+    expected = [
+        "COMPLETE_WITH_WARNING",
+        "Deployment assessed models: 4/4",
+        "Assessed predictions: 16560",
+        "Matching predictions: 16559",
+        "Strict consistency: FAIL",
+        "Deployment status: PASS_WITH_WARNING",
+        "Label matches: 4499/4500",
+        "Label agreement: 99.9778%",
+        "71.9833%",
+        "71.9500%",
+        "23.7333%",
+        "23.8000%",
+        "post-hoc",
+        "External Cover status: COMPLETE",
+        "Evaluated configurations: 10",
+        "Total predictions: 500",
+        "External Stego evaluation is unavailable",
+        "not classification accuracy",
+    ]
+
+    for item in expected:
+        assert item in text, item

@@ -2133,3 +2133,260 @@ Khong thay doi checkpoint, threshold
 hoac huan luyen lai mo hinh.
 
 External Cover Benchmark: COMPLETE.
+
+
+## 29. Final Benchmark Synchronization and Regression Testing
+
+### 29.1. Muc tieu
+
+Dong bo ket qua Final Benchmark sau khi tich hop CNN Full E1
+va hoan thanh External Cover Benchmark.
+
+Phan biet ket qua nghien cuu goc, tinh nhat quan inference
+va trang thai chap nhan trien khai.
+
+Khong huan luyen lai mo hinh, khong thay doi threshold.
+
+### 29.2. Cac module cap nhat
+
+- benchmarks/final_benchmark.py
+- benchmarks/final_latency.py
+- benchmarks/final_figures.py
+- benchmarks/final_report.py
+- tests/test_final_benchmark.py
+
+Tong hop ket qua tu cac artifacts da co.
+
+### 29.3. Internal Benchmark
+
+| Group | Configurations | Samples/configuration |
+|---|---:|---:|
+| Image Pilot | 5 | 81 |
+| Image Full | 4 | 4500 |
+| Audio Full | 3 | 3060 |
+
+- Total configurations: 12.
+- Metric validation: PASS.
+- Sample audit: 11/11 PASS.
+
+Sample audit kiem tra sample ID, label va group ID,
+khong xac nhan tinh dong nhat hash cua file goc.
+
+### 29.4. Stage 3 Inference Consistency
+
+| Model | Samples | Score matches | Label matches | Strict | Deployment |
+|---|---:|---:|---:|---|---|
+| SPAM Full E3 | 4500 | 4500 | 4500 | PASS | PASS |
+| SRM Full E3 | 4500 | 4500 | 4500 | PASS | PASS |
+| CNN Full E1 | 4500 | 4500 | 4499 | FAIL | PASS_WITH_WARNING |
+| Audio E4 | 3060 | 3060 | 3060 | PASS | PASS |
+
+- Stage 3 models: 4.
+- Strict verified models: 3.
+- Strict verified predictions: 12060.
+- Deployment assessed models: 4.
+- Assessed predictions: 16560.
+- Matching predictions: 16559.
+- Warning models: cnn_full.
+- Pending models: None.
+
+Final status: COMPLETE_WITH_WARNING.
+
+Inference agreement khong phai classification accuracy.
+
+### 29.5. CNN Full E1 - GPU va CPU
+
+- Threshold: 0.5282148122787476.
+- Score tolerance: 0.001.
+- Score matches: 4500/4500.
+- Label matches: 4499/4500.
+- Label agreement: 99.9778%.
+- Maximum score difference: 0.0007675588130950928.
+- Near-threshold mismatches: 1.
+
+| Metric | TV3 GPU | TV5 CPU |
+|---|---:|---:|
+| Accuracy | 70.5556% | 70.5333% |
+| Precision | 85.0859% | 85.0503% |
+| Recall | 67.7000% | 67.7000% |
+| F1 | 75.4037% | 75.3898% |
+| ROC-AUC | 82.6118% | 82.6103% |
+| Balanced Accuracy | 71.9833% | 71.9500% |
+| Specificity | 76.2667% | 76.2000% |
+| FPR | 23.7333% | 23.8000% |
+| TN | 1144 | 1143 |
+| FP | 356 | 357 |
+| FN | 969 | 969 |
+| TP | 2031 | 2031 |
+
+CPU phat sinh them mot false positive gan threshold.
+
+Giu nguyen ket qua nghien cuu GPU cua TV3.
+Ket qua CPU duoc bao cao rieng.
+
+Deployment acceptance su dung tieu chi post-hoc.
+Strict consistency van la FAIL.
+
+Khong thay doi checkpoint va threshold.
+Nguyen nhan chinh xac cua sai lech so hoc chua duoc xac dinh.
+
+### 29.6. Final Latency
+
+- Total records: 19.
+- Measured: 18.
+- Pending: 0.
+- Not available: 1.
+
+| Model | Mean (ms) | P95 (ms) |
+|---|---:|---:|
+| SPAM Full E3 | 2.116646 | 4.226054 |
+| SRM Full E3 | 60.364985 | 78.552235 |
+| CNN Full E1 | 130.711091 | 173.825838 |
+| Audio E4 | 17.087767 | 27.984107 |
+
+Audio Baseline External khong co du lieu latency.
+
+Cac phep do duoc thuc hien trong nhung dot khac nhau,
+khong phai kiem thu toc do dong thoi co kiem soat.
+
+### 29.7. External Cover Benchmark
+
+- Image Cover samples: 50.
+- Audio Cover samples: 50.
+- Unique samples: 100.
+- Evaluated configurations: 10.
+- Total predictions: 500.
+- Pending models: None.
+- External Stego available: False.
+- Status: COMPLETE.
+
+CNN Full E1: TN = 30, FP = 20, FPR = 40%.
+
+So voi CNN Baseline, FPR giam tu 86% xuong 40%,
+tuong ung giam 46 diem phan tram va 23 false positives.
+
+Trang thai COMPLETE chi ap dung cho External Cover.
+
+Chua the ket luan Recall, F1, BA va ROC-AUC
+tren du lieu External do thieu mau Stego.
+
+### 29.8. Ket qua nghien cuu chinh
+
+Image Full:
+
+- SRM Full E3 co BA cao nhat: 75.25%.
+- SRM Full E3 co ROC-AUC cao nhat: 85.82%.
+- CNN Full E1 co FPR thap nhat: 23.73% tren GPU.
+- CNN Full E1 CPU co FPR: 23.80%.
+
+Audio Full:
+
+- Audio E4 giam FPR 40.52 diem phan tram.
+- BA giam 0.57 diem phan tram.
+- Recall giam 41.66 diem phan tram.
+- ROC-AUC van gan muc phan loai ngau nhien.
+
+Giam false positives khong dong nghia voi
+cai thien toan bo hieu qua phan loai.
+
+### 29.9. Final Figures
+
+Da tao lai 9 bieu do:
+
+1. 01_image_pilot_metrics.png
+2. 02_image_full_metrics.png
+3. 03_audio_full_metrics.png
+4. 04_image_full_balanced_accuracy.png
+5. 05_image_full_fpr.png
+6. 06_image_full_confusion.png
+7. 07_audio_full_confusion.png
+8. 08_stage3_inference_latency.png
+9. 09_external_cover_fpr.png
+
+- Figure integrity: 9/9 PASS.
+- Resolution: 300 DPI.
+- Source data verification: PASS.
+
+Bieu do CNN giu ket qua GPU goc va bo sung canh bao CPU.
+Latency co du 4 mo hinh Stage 3.
+External co du 10 cau hinh.
+
+Con can kiem tra bo cuc bieu do truc quan.
+
+### 29.10. Final Report
+
+File bao cao:
+
+results/final_integration/benchmark/final_benchmark_report.md
+
+- Main sections: 11.
+- Linked figures: 9.
+- Report lines: 224.
+- Content checks: 28/28 PASS.
+
+Bao cao phan biet Strict Consistency va Deployment Status,
+dong thoi trinh bay rieng ket qua GPU va CPU.
+
+### 29.11. Regression Testing
+
+Moi truong: Linux GitHub Codespaces, Python 3.14.2.
+
+| Test module | Passed |
+|---|---:|
+| Final Benchmark | 31/31 |
+| External Benchmark | 20/20 |
+| Final UI | 19/19 |
+| Image CNN Final | 8/8 |
+| Total | 78/78 |
+
+- Final Benchmark tests: 31 passed in 2.90s.
+- Combined tests: 78 passed in 5.66s.
+- Pip check: PASS.
+- Git diff check: PASS.
+
+Day la ket qua kiem thu cac module lien quan.
+Van can chay full repository regression.
+
+### 29.12. Reproduction Commands
+
+```bash
+python -m benchmarks.final_sample_audit
+python -m benchmarks.final_benchmark
+python -m benchmarks.final_latency
+python -m benchmarks.final_figures
+python -m benchmarks.final_report
+
+python -m pytest tests/test_final_benchmark.py -v
+
+python -m pytest tests/test_final_benchmark.py tests/test_external_final.py tests/test_final_ui.py tests/test_image_cnn_final.py -v
+
+pip check
+git diff --check
+```
+
+Cac lenh tren tong hop lai ket qua tu artifacts da co,
+khong huan luyen lai mo hinh.
+
+### 29.13. Completion Status
+
+Final Benchmark: COMPLETE_WITH_WARNING.
+
+Da hoan thanh:
+
+- Internal Benchmark.
+- Sample Audit.
+- Stage 3 Deployment Assessment.
+- Final Latency.
+- External Cover Benchmark.
+- Final Figures.
+- Final Report.
+- Targeted Regression Tests.
+
+Cong viec con lai:
+
+- Full repository regression.
+- Kiem tra giao dien desktop va mobile.
+- Kiem tra truc quan bieu do.
+- Clean-environment reproducibility.
+- Hoan thien README va tai lieu ban giao.
+- Push va Pull Request.

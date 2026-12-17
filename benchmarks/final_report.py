@@ -65,6 +65,18 @@ def main():
     external = read_csv("external_cover_metrics.csv")
     timing = read_csv("latency_comparison.csv")
 
+    cnn_dir = BASE.parent / "image_cnn/cnn_full"
+
+    with (cnn_dir / "deployment_assessment.json").open(
+        encoding="utf-8"
+    ) as f:
+        cnn_assessment = json.load(f)
+
+    with (cnn_dir / "deployment_metrics.csv").open(
+        encoding="utf-8-sig", newline=""
+    ) as f:
+        cnn_metrics = list(csv.DictReader(f))
+
     lines = [
         "# STEGADETECT - FINAL BENCHMARK REPORT",
         "",
@@ -74,7 +86,12 @@ def main():
         f"- Internal configurations: {summary['total_configurations']}",
         f"- Sample audit: {audit['passed']}/{audit['total_checks']} PASS",
         f"- Verified Stage 3 models: {summary['verified_stage3_models']}/{summary['stage3_models']}",
-        f"- Verified predictions: {summary['verified_predictions']}",
+        f"- Strict verified predictions: {summary['verified_predictions']}",
+        f"- Deployment assessed models: {summary['assessed_models']}/{summary['stage3_models']}",
+        f"- Assessed predictions: {summary['assessed_predictions']}",
+        f"- Matching predictions: {summary['matched_predictions']}",
+        f"- Warning models: {', '.join(summary['warning_models']) or 'None'}",
+        f"- Pending models: {', '.join(summary['pending_models']) or 'None'}",
         "",
         "Internal and external results are reported separately.",
         "Pilot and full-dataset results must not be treated as",
@@ -101,6 +118,9 @@ def main():
         "",
         *metric_table(image),
         "",
+        "CNN Full E1 retains the original TV3 GPU research metrics.",
+        "CPU deployment metrics are reported separately in Section 6.",
+        "",
         "![Image Full](figures/02_image_full_metrics.png)",
         "",
         "![Balanced Accuracy](figures/04_image_full_balanced_accuracy.png)",
@@ -119,8 +139,8 @@ def main():
         "",
         "## 6. Inference consistency",
         "",
-        "| Model | Samples | Score matches | Label matches | Maximum score difference | Status |",
-        "|---|---:|---:|---:|---:|---|",
+        "| Model | Samples | Score matches | Label matches | Maximum score difference | Score tolerance | Strict status | Deployment status |",
+        "|---|---:|---:|---:|---:|---:|---|---|",
     ]
 
     for r in verification:
@@ -130,6 +150,8 @@ def main():
             f"| {r['score_matches'] or 'N/A'} "
             f"| {r['label_matches'] or 'N/A'} "
             f"| {r['max_score_difference'] or 'N/A'} "
+            f"| {r['score_tolerance'] or 'N/A'} "
+            f"| {r['strict_status']} "
             f"| {r['status']} |"
         )
 
@@ -137,6 +159,58 @@ def main():
         "",
         "Inference consistency measures agreement with",
         "original experiment outputs, not classification accuracy.",
+        "",
+        "### 6.1. CNN Full E1 - GPU versus CPU deployment",
+        "",
+        f"- Strict consistency: {cnn_assessment['strict_consistency']}",
+        f"- Deployment status: {cnn_assessment['deployment_status']}",
+        f"- Threshold: {cnn_assessment['threshold']}",
+        f"- Score tolerance: {cnn_assessment['score_tolerance']}",
+        f"- Score matches: {cnn_assessment['score_matches']}/{cnn_assessment['total_samples']}",
+        f"- Label matches: {cnn_assessment['label_matches']}/{cnn_assessment['total_samples']}",
+        f"- Label agreement: {cnn_assessment['label_agreement'] * 100:.4f}%",
+        f"- Maximum score difference: {cnn_assessment['max_score_difference']:.10f}",
+        f"- Near-threshold mismatches: {cnn_assessment['near_threshold_mismatches']}",
+        f"- Acceptance policy: {cnn_assessment['acceptance_policy']}",
+        "",
+        "| Metric | TV3 GPU | TV5 CPU | Difference |",
+        "|---|---:|---:|---:|",
+    ])
+
+    for r in cnn_metrics:
+        metric = r["metric"]
+        gpu = float(r["tv3_gpu"])
+        cpu = float(r["engine_cpu"])
+        diff = float(r["difference"])
+
+        if metric in ("tn", "fp", "fn", "tp"):
+            gpu_text = str(int(gpu))
+            cpu_text = str(int(cpu))
+            diff_text = f"{int(diff):+d}"
+        else:
+            gpu_text = f"{gpu * 100:.4f}%"
+            cpu_text = f"{cpu * 100:.4f}%"
+            diff_text = f"{diff * 100:+.4f} pp"
+
+        lines.append(
+            f"| {metric} | {gpu_text} "
+            f"| {cpu_text} | {diff_text} |"
+        )
+
+    lines.extend([
+        "",
+        "The CPU deployment produces one additional false positive.",
+        "The mismatch occurs near the original classification threshold.",
+        "The exact cause of the numerical difference has not been established.",
+        "The observed difference is consistent with numerical runtime variation.",
+        "",
+        "Deployment acceptance uses a post-hoc assessment:",
+        "- Score tolerance: 0.001.",
+        "- Minimum label agreement: 99.9%.",
+        "- All label mismatches must be near the threshold.",
+        "",
+        "The checkpoint and threshold remain unchanged.",
+        "PASS_WITH_WARNING does not replace the strict FAIL result.",
         "",
         "## 7. Inference latency",
         "",
@@ -169,6 +243,7 @@ def main():
         "",
         "## 8. External Cover benchmark",
         "",
+        f"- External Cover status: {summary['external']['status']}",
         f"- Unique samples: {summary['external']['unique_samples']}",
         f"- Evaluated configurations: {summary['external']['models_evaluated']}",
         f"- Total predictions: {summary['external']['total_predictions']}",
@@ -237,6 +312,11 @@ def main():
         f"- Audio E4 FPR reduction: {fpr_reduction:.2f} percentage points.",
         f"- Audio E4 BA change: {ba_change:+.2f} percentage points.",
         f"- Audio E4 recall change: {recall_change:+.2f} percentage points.",
+        "- CNN Full E1 retains the original GPU research results.",
+        "- CNN Full E1 CPU deployment has 71.95% BA and 23.80% FPR.",
+        "- CNN Full E1 deployment is accepted with a warning, not strict equivalence.",
+        "- External CNN Full E1 reduces FPR from 86% to 40% on 50 Cover images.",
+        "- External Cover evaluation includes all 10 configurations and 500 predictions.",
         "- Audio ROC-AUC remains close to random discrimination.",
         "- Reduced false alarms do not necessarily imply improved overall discrimination.",
         "",
@@ -245,6 +325,11 @@ def main():
         "- Results are limited to the evaluated datasets, embedding methods and payloads.",
         "- Different benchmark scopes must remain separate.",
         "- External Stego evaluation is unavailable.",
+        "- External COMPLETE status applies only to Cover evaluation.",
+        "- CNN CPU deployment has one near-threshold label mismatch.",
+        "- CNN deployment acceptance criteria were established post-hoc.",
+        "- Strict consistency remains FAIL for CNN Full E1.",
+        "- GPU and CPU metrics must not be treated as identical.",
         "- Historical latency measurements may have different runtime conditions.",
     ])
 

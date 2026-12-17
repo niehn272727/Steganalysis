@@ -1,7 +1,7 @@
 {
-  "total_records": 18,
-  "measured": 16,
-  "pending": 1,
+  "total_records": 19,
+  "measured": 18,
+  "pending": 0,
   "not_available": 1,
   "measurement_scopes": [
     "external_cover_benchmark",

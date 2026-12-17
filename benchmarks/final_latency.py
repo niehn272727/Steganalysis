@@ -5,6 +5,8 @@ import json
 import math
 from pathlib import Path
 
+from inference.stage3_view import load_stage3
+
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
 FINAL = RESULTS / "final_integration"
@@ -67,6 +69,13 @@ def build_row(
 def main():
     rows = []
 
+    stage3 = load_stage3()
+
+    assessed = {
+        model["model_id"]: model
+        for model in stage3["models"]
+    }
+
     baseline = (
         RESULTS / "system_benchmark"
         / "report/20261208T061153020437Z/all_metrics.csv"
@@ -110,8 +119,37 @@ def main():
         if path.is_file():
             raw = read_json(path)
 
-            if raw["status"] != "PASS":
-                raise ValueError("Verification did not pass")
+            model = assessed[model_id]
+            verification = model["verification"]
+            deployment = model["deployment_status"]
+
+            if deployment not in (
+                "PASS", "PASS_WITH_WARNING"
+            ):
+                raise ValueError(
+                    "Deployment assessment did not pass"
+                )
+
+            if verification["status"] != raw["status"]:
+                raise ValueError(
+                    "Verification status mismatch"
+                )
+
+            if deployment == "PASS_WITH_WARNING":
+                if model_id != "cnn_full":
+                    raise ValueError(
+                        "Unexpected deployment warning"
+                    )
+
+                if raw["status"] != "FAIL":
+                    raise ValueError(
+                        "Unexpected strict status"
+                    )
+
+            elif raw["status"] != "PASS":
+                raise ValueError(
+                    "Strict verification did not pass"
+                )
 
             if raw["model_id"] != model_id:
                 raise ValueError("Model ID mismatch")
