@@ -1936,3 +1936,200 @@ Cac cong viec tiep theo:
 - Kiem tra reproducibility.
 
 External Stego evaluation van chua kha dung.
+
+---
+
+## 28. Hoan thien External Cover Benchmark
+
+### 28.1. Muc tieu
+
+Bo sung CNN Full E1 vao External Benchmark,
+hoan thanh danh gia 10 cau hinh mo hinh.
+
+Khong huan luyen lai model.
+Khong thay doi checkpoint hoac threshold.
+Khong chay lai 450 du doan da co.
+
+### 28.2. Du lieu danh gia
+
+- Image source: BOWS2.
+- Image Cover: 50 samples.
+- Audio source: LibriSpeech test-clean.
+- Audio Cover: 50 samples.
+- Unique external samples: 100.
+- Evaluation scope: cover_only.
+
+CNN Full su dung cung 50 anh Cover
+voi cac mo hinh anh truoc do.
+
+### 28.3. Quy trinh tich hop
+
+1. Kiem tra metadata va file dau vao.
+2. Kiem tra checkpoint va threshold.
+3. Tai CNN Full qua Unified Inference Engine.
+4. Warm-up model.
+5. Chay inference tren 50 anh Cover.
+6. Luu predictions, metrics va summary.
+7. Kiem chung doc lap cac chi so.
+8. Tong hop ket qua 10 mo hinh.
+9. Tao lai bieu do External.
+10. Kiem tra Dashboard va Flask routes.
+
+### 28.4. Ket qua CNN Full E1
+
+- Model ID: cnn_full.
+- Threshold: 0.5282148122787476.
+- Samples: 50.
+- Groups: 50.
+- True Negative: 30.
+- False Positive: 20.
+- Specificity: 60%.
+- False Positive Rate: 40%.
+- Mean inference: 139.8919 ms.
+- Median inference: 132.3072 ms.
+- P95 inference: 186.9005 ms.
+- Total time: 7.0025 seconds.
+- Benchmark execution: PASS.
+- Independent verification: PASS.
+
+### 28.5. So sanh CNN Baseline va Full E1
+
+| Metric | Baseline | Full E1 |
+|---|---:|---:|
+| Samples | 50 | 50 |
+| TN | 7 | 30 |
+| FP | 43 | 20 |
+| Specificity | 14% | 60% |
+| FPR | 86% | 40% |
+
+CNN Full E1 giam 46 diem phan tram FPR.
+So canh bao nham giam 23 anh.
+Muc giam FP tuong doi la 53.4884%.
+
+### 28.6. Tong hop External Benchmark
+
+| Model | TN | FP | Specificity | FPR |
+|---|---:|---:|---:|---:|
+| SPAM Baseline | 1 | 49 | 2% | 98% |
+| SPAM Pilot E5 | 30 | 20 | 60% | 40% |
+| SPAM Full E3 | 16 | 34 | 32% | 68% |
+| SRM Baseline | 0 | 50 | 0% | 100% |
+| SRM Pilot E3 | 17 | 33 | 34% | 66% |
+| SRM Full E3 | 18 | 32 | 36% | 64% |
+| CNN Baseline | 7 | 43 | 14% | 86% |
+| CNN Full E1 | 30 | 20 | 60% | 40% |
+| Audio Baseline | 4 | 46 | 8% | 92% |
+| Audio E4 | 22 | 28 | 44% | 56% |
+
+- Models evaluated: 10.
+- Total predictions: 500.
+- Unique samples: 100.
+- Pending models: 0.
+- External Cover benchmark status: COMPLETE.
+
+### 28.7. San pham minh chung
+
+Thu muc:
+
+results/final_integration/external/cnn_full/
+
+Bao gom:
+
+- predictions.csv
+- metrics.csv
+- summary.json
+
+Cap nhat bao cao tong hop:
+
+- all_metrics.csv
+- image_metrics.csv
+- comparison.csv
+- summary.json
+
+### 28.8. Bieu do va Dashboard
+
+Cac bieu do da duoc tao lai:
+
+- image_cover_comparison.png
+- image_cover_confusion.png
+- audio_cover_comparison.png
+- fpr_reduction.png
+- final_inference_time.png
+
+Ket qua:
+
+- Figure generation: PASS.
+- PNG integrity: 5/5 PASS.
+- Resolution: 180 DPI.
+- External Dashboard: PASS.
+- Homepage: HTTP 200.
+- Figure routes: 5/5 PASS.
+- External UI smoke test: PASS.
+
+### 28.9. Tai lap thuc nghiem
+
+    python -m benchmarks.external_benchmark_final --model cnn_full
+    python -m benchmarks.external_report_final
+    python -m benchmarks.external_figures_final
+
+Can co checkpoint va External Cover Dataset.
+
+### 28.10. Nhan xet va gioi han
+
+CNN Full E1 co FPR thap nhat trong nhom
+mo hinh anh Stage 3 tren 50 anh BOWS2.
+
+Tuy nhien, FPR 40% van la muc canh bao
+nham cao trong trien khai thuc te.
+
+External Stego chua kha dung.
+
+Khong su dung ket qua Cover-only de ket luan
+Recall, F1, Balanced Accuracy hoac ROC-AUC
+tren du lieu External.
+
+Thoi gian inference duoc do trong cac dot
+thuc nghiem khac nhau, khong phai benchmark
+dong thoi co kiem soat.
+
+Trang thai COMPLETE chi ap dung cho pham vi
+External Cover Benchmark.
+
+### 28.11. Final External Regression Tests
+
+Cap nhat tests/test_external_final.py:
+
+- Bo sung cnn_full vao danh sach model.
+- Kiem tra checkpoint output artifacts.
+- Kiem tra 50 predictions cua CNN Full.
+- Kiem tra threshold, TN, FP va metrics.
+- Doi chieu cung tap anh giua SPAM, SRM va CNN.
+- Bat buoc bao cao co du 10 mo hinh.
+- Kiem tra CNN giam 46 diem phan tram FPR.
+- Kiem tra CNN giam 23 false positives.
+
+Cap nhat tests/test_final_ui.py:
+
+- Models evaluated: 10.
+- Total predictions: 500.
+- Pending models: 0.
+- External status: COMPLETE.
+- External Stego available: False.
+
+Ket qua kiem thu:
+
+- External regression tests: 20/20 PASS.
+- Final UI tests: 19/19 PASS.
+- Total: 39/39 PASS.
+- Execution time: 3.13 seconds.
+- Pip check: PASS.
+- Git diff check: PASS.
+
+Cac gia tri TN va FP duoc co dinh theo
+ket qua thuc nghiem da luu de phat hien
+thay doi ngoai du kien trong bao cao.
+
+Khong thay doi checkpoint, threshold
+hoac huan luyen lai mo hinh.
+
+External Cover Benchmark: COMPLETE.

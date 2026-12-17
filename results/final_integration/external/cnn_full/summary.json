@@ -1,0 +1,19 @@
+{
+  "model_id": "cnn_full",
+  "model_name": "Yedroudj-Net (Full E1)",
+  "modality": "image",
+  "source": "BOWS2",
+  "samples": 50,
+  "groups": 50,
+  "threshold": 0.5282148122787476,
+  "tn": 30,
+  "fp": 20,
+  "specificity": 0.6,
+  "fpr": 0.4,
+  "mean_inference_ms": 139.8919029199169,
+  "median_inference_ms": 132.3072014997706,
+  "p95_inference_ms": 186.9004927998047,
+  "total_time_sec": 7.002523815000131,
+  "evaluation_scope": "cover_only",
+  "status": "PASS"
+}

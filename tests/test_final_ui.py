@@ -70,11 +70,11 @@ def test_external_final_data():
 
     assert summary["unique_samples"] == 100
     assert summary["evaluation_scope"] == "cover_only"
-    assert summary["models_evaluated"] in (9, 10)
-
-    assert summary["total_predictions"] == (
-        summary["models_evaluated"] * 50
-    )
+    assert summary["models_evaluated"] == 10
+    assert summary["total_predictions"] == 500
+    assert summary["pending_models"] == []
+    assert summary["status"] == "COMPLETE"
+    assert summary["external_stego_available"] is False
 
 
 def test_final_homepage():

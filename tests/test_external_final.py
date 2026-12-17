@@ -15,6 +15,7 @@ MODELS = {
     "spam_full": ("image", 16, 34, 0.6686973571777344),
     "srm_full": ("image", 18, 32, 0.6683765053749084),
     "audio_optimized": ("audio", 22, 28, 0.5009183883666992),
+    "cnn_full": ("image", 30, 20, 0.5282148122787476),
 }
 
 FIGURES = [
@@ -122,6 +123,10 @@ def test_common_image_samples():
         BASE / "srm_full/predictions.csv"
     )
 
+    cnn = pd.read_csv(
+        BASE / "cnn_full/predictions.csv"
+    )
+
     cols = [
         "sample_id",
         "group_id",
@@ -134,6 +139,16 @@ def test_common_image_samples():
             "sample_id"
         ).reset_index(drop=True),
         srm[cols].sort_values(
+            "sample_id"
+        ).reset_index(drop=True),
+    )
+
+
+    pd.testing.assert_frame_equal(
+        spam[cols].sort_values(
+            "sample_id"
+        ).reset_index(drop=True),
+        cnn[cols].sort_values(
             "sample_id"
         ).reset_index(drop=True),
     )
@@ -177,22 +192,18 @@ def test_combined_report():
         "srm_optimized",
         "srm_full",
         "cnn",
+        "cnn_full",
         "audio",
         "audio_optimized",
     }
 
     actual_models = set(df["model_id"])
 
-    if "cnn_full" in actual_models:
-        assert actual_models == expected_models | {"cnn_full"}
-        assert summary["total_predictions"] == 500
-        assert summary["pending_models"] == []
-        assert summary["status"] == "COMPLETE"
-    else:
-        assert actual_models == expected_models
-        assert summary["total_predictions"] == 450
-        assert summary["pending_models"] == ["cnn_full"]
-        assert summary["status"] == "PARTIAL"
+    assert actual_models == expected_models
+    assert summary["models_evaluated"] == 10
+    assert summary["total_predictions"] == 500
+    assert summary["pending_models"] == []
+    assert summary["status"] == "COMPLETE"
 
 
 def test_fpr_reduction():
@@ -206,6 +217,7 @@ def test_fpr_reduction():
         "srm_optimized": (34, 17),
         "srm_full": (36, 18),
         "audio_optimized": (36, 18),
+        "cnn_full": (46, 23),
     }
 
     for model_id, (pp, count) in expected.items():

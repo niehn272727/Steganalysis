@@ -3,4 +3,5 @@ spam,spam_optimized,0.98,0.4,58.0,29
 spam,spam_full,0.98,0.68,30.0,15
 srm,srm_optimized,1.0,0.66,34.0,17
 srm,srm_full,1.0,0.64,36.0,18
+cnn,cnn_full,0.86,0.4,46.0,23
 audio,audio_optimized,0.92,0.56,36.0,18

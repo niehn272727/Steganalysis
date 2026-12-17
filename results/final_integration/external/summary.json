@@ -3,11 +3,9 @@
   "image_cover_samples": 50,
   "audio_cover_samples": 50,
   "unique_samples": 100,
-  "models_evaluated": 9,
-  "total_predictions": 450,
-  "pending_models": [
-    "cnn_full"
-  ],
+  "models_evaluated": 10,
+  "total_predictions": 500,
+  "pending_models": [],
   "external_stego_available": false,
-  "status": "PARTIAL"
+  "status": "COMPLETE"
 }
