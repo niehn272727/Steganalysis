@@ -2618,3 +2618,302 @@ Cac test chay rieng la kiem tra bo sung,
 khong cong don vao 430 full repository tests.
 
 Final Repository Regression: PASS.
+
+
+## 31. Final Reproducibility and Clean Clone Verification
+
+### 31.1. Muc tieu
+
+Kiem tra kha nang trien khai lai he thong StegaDetect tu repository sach sau khi hoan thanh tich hop cac mo hinh Stage 3.
+
+Qua trinh kiem tra bao gom:
+
+- Dong bo moi truong va phien ban thu vien.
+- Kiem tra tinh day du cua checkpoint va model configuration.
+- Xac minh tinh toan ven cua cac file mo hinh.
+- Chuan bi du lieu demo co the tai lap.
+- Chay lai toan bo regression test.
+- Kiem tra ung dung Flask tren ban clone sach.
+
+### 31.2. Dong bo moi truong
+
+Moi truong kiem thu:
+
+| Thanh phan | Gia tri |
+|---|---|
+| Python | 3.14.2 |
+| Operating system | Linux |
+| Architecture | x86_64 |
+| PyTorch | 2.15.0+cu132 |
+| CUDA available | False |
+| Dependency version check | 14/14 PASS |
+| Pip check | PASS |
+| Packages snapshot | 163 entries |
+
+Cac file duoc cap nhat:
+
+- requirements-system.txt
+- docs/environment/packages.txt
+- docs/environment/system_info.txt
+
+Giu nguyen requirements.txt dung chung cua nhom.
+
+Commit:
+
+`5327049 - docs(system): update final deployment environment`
+
+### 31.3. Kiem tra du lieu demo
+
+Thu muc data/demo_samples duoc loai tru khoi Git thong qua .gitignore.
+
+Qua trinh kiem tra phat hien 6 luot regression test phu thuoc truc tiep vao 4 file demo:
+
+- cover_3.pgm
+- suniward_3.pgm
+- audio_cover.wav
+- audio_lsb_01.wav
+
+Neu thieu cac file nay, 2 CNN tests se that bai va 4 UI tests se bi skip.
+
+Khong thay doi test assertion de che giau viec thieu du lieu.
+
+### 31.4. Xac minh nguon du lieu demo
+
+Du lieu anh duoc doi chieu truc tiep voi dataset Zenodo-4884116.
+
+| Demo sample | Source path |
+|---|---|
+| cover_3.pgm | data/raw/zenodo/cover/cover/3.pgm |
+| suniward_3.pgm | data/raw/zenodo/Suniward/stego/3.pgm |
+| wow_3.pgm | data/raw/zenodo/Wow/stego/3.pgm |
+
+Ket qua: 3/3 image samples MATCH.
+
+Du lieu audio duoc xac minh bang SHA256 va metadata.
+
+Source: LibriSpeech-dev-clean.
+
+Cover ID: aud_1462-170138-0000_s0.
+
+Audio Cover:
+
+`data/processed/audio/cover/1462/aud_1462-170138-0000_s0.wav`
+
+Audio LSB 0.1:
+
+`data/processed/audio/lsb_0.1/1462/aud_1462-170138-0000_s0.wav`
+
+Ket qua: 2/2 audio samples MATCH.
+
+### 31.5. Xay dung script chuan bi du lieu demo
+
+Bo sung module:
+
+`data_tools/prepare_demo_samples.py`
+
+Lenh thuc thi:
+
+`python -m data_tools.prepare_demo_samples`
+
+Chuc nang:
+
+- Kiem tra su ton tai cua file nguon.
+- Xac minh SHA256 cua du lieu nguon.
+- Tao thu muc demo neu chua ton tai.
+- Sao chep 5 file demo da xac minh.
+- Kiem tra SHA256 sau khi sao chep.
+- Khong ghi de file demo co noi dung khac.
+- Ho tro chay lai khi du lieu da ton tai.
+
+Script khong tu dong tai dataset va khong thay doi du lieu nguon.
+
+### 31.6. Kiem thu script chuan bi du lieu
+
+| Noi dung | Ket qua |
+|---|---|
+| Source verification | 5/5 PASS |
+| Existing demo verification | 5/5 PASS |
+| Fresh demo creation | 5/5 PASS |
+| Repeated execution | PASS |
+| CNN regression | 8/8 PASS |
+| Final UI regression | 19/19 PASS |
+| Combined regression | 27/27 PASS |
+| Execution time | 11.62 seconds |
+
+Kiem tra tao moi du lieu duoc thuc hien trong thu muc tam, khong anh huong den dataset hien co.
+
+Commit:
+
+`30ac118 - feat(data): add reproducible demo sample preparation`
+
+### 31.7. Tao ban clone sach
+
+Repository goc:
+
+`/workspaces/Steganalysis`
+
+Repository kiem thu:
+
+`/workspaces/Steganalysis-final-check`
+
+Branch: feature/system-final.
+
+Tested commit: 30ac118.
+
+Lenh clone:
+
+```bash
+git clone --no-local --single-branch \
+  --branch feature/system-final \
+  /workspaces/Steganalysis \
+  /workspaces/Steganalysis-final-check
+```
+
+Ban clone duoc tao tu repository local de kiem tra cac commit chua push.
+
+Ket qua:
+
+- Clone status: PASS.
+- Initial repository size: 134 MB.
+- Working tree: Clean.
+- Demo directory: Not present, as expected.
+- Model registry: 10/10 available.
+
+### 31.8. Kiem tra moi truong tren ban clone
+
+Thuc hien:
+
+```bash
+python --version
+python -m pip check
+python -m pip install --dry-run --no-index -r requirements-system.txt
+```
+
+Ket qua:
+
+- Python 3.14.2.
+- No broken requirements found.
+- All declared system dependencies already satisfied.
+- Requirements dry-run: PASS.
+
+Ban clone su dung moi truong Python hien co cua Codespaces.
+
+### 31.9. Xac minh tinh toan ven cua mo hinh
+
+Doi chieu SHA256 cua tat ca file duoc Git theo doi trong thu muc models/ giua repository goc va ban clone.
+
+| Noi dung | Ket qua |
+|---|---|
+| Tracked model directory files | 76 |
+| Matching SHA256 | 76 |
+| Missing files | 0 |
+| Hash mismatches | 0 |
+| File integrity | 76/76 PASS |
+| Available model configurations | 10/10 PASS |
+
+Ket qua xac nhan cac file mo hinh duoc theo doi boi Git duoc sao chep day du va khong thay doi noi dung.
+
+### 31.10. Chuan bi du lieu tren ban clone
+
+Chi sao chep 5 file nguon can thiet tu dataset local sang dung cau truc thu muc cua ban clone.
+
+Source preparation: 5/5 PASS.
+
+Chay:
+
+`python -m data_tools.prepare_demo_samples`
+
+Ket qua:
+
+- COPIED: cover_3.pgm.
+- COPIED: suniward_3.pgm.
+- COPIED: wow_3.pgm.
+- COPIED: audio_cover.wav.
+- COPIED: audio_lsb_01.wav.
+- Demo preparation: 5/5 PASS.
+
+Khong can sao chep toan bo dataset de chay regression test.
+
+### 31.11. Full regression tren ban clone sach
+
+Lenh:
+
+`python -m pytest -q --durations=10`
+
+| Noi dung | Ket qua |
+|---|---|
+| Passed | 430 |
+| Failed | 0 |
+| Skipped | 0 |
+| Execution time | 34.77 seconds |
+| Regression status | PASS |
+
+So sanh voi repository goc:
+
+| Repository | Passed | Execution time |
+|---|---:|---:|
+| Original integration repository | 430/430 | 46.05 s |
+| Clean clone repository | 430/430 | 34.77 s |
+
+Thoi gian kiem thu chi mang tinh tham khao do tai nguyen va tai he thong co the thay doi.
+
+Khong su dung chenh lech thoi gian nay de ket luan ve muc cai thien hieu nang cua mo hinh.
+
+### 31.12. Kiem tra ung dung Flask
+
+Su dung Flask test client de kiem tra homepage va cac dashboard.
+
+| Noi dung | Ket qua |
+|---|---|
+| Homepage HTTP status | 200 |
+| Stage 3 dashboard | PASS |
+| External benchmark dashboard | PASS |
+| Clean clone application | PASS |
+
+Ket qua cho thay ung dung co the khoi tao va render cac thanh phan dashboard tren ban clone sach.
+
+### 31.13. Kiem tra trang thai cuoi
+
+- Git working tree: Clean.
+- Git diff check: PASS.
+- Repository size after testing: 136 MB.
+- Workspace capacity: 32 GB.
+- Available storage: 5.0 GB.
+- Storage utilization: 84%.
+
+Khong phat sinh thay doi doi voi cac file duoc Git theo doi sau qua trinh kiem thu.
+
+### 31.14. Gioi han cua reproducibility verification
+
+Qua trinh kiem thu xac nhan kha nang trien khai lai he thong tu repository sach trong moi truong Python da duoc cai dat.
+
+Cac gioi han:
+
+- Chua xac minh cai dat dependencies trong moi truong hoan toan moi.
+- Requirements dry-run khong thay the qua trinh cai dat thuc te.
+- Du lieu demo phu thuoc vao dataset nguon.
+- Chua xac minh quyen phan phoi lai du lieu demo.
+- Khong dua toan bo dataset len GitHub.
+- Chua tai lap toan bo qua trinh huan luyen cac mo hinh.
+- Ban clone duoc tao tu repository local, chua phai tu remote GitHub sau khi push.
+- CNN Full E1 van co trang thai deployment PASS_WITH_WARNING do 1/4500 nhan du doan khac voi ket qua GPU goc.
+
+### 31.15. Ket luan
+
+Clean repository verification: PASS.
+
+Model file integrity: 76/76 PASS.
+
+Model registry: 10/10 PASS.
+
+Demo sample preparation: 5/5 PASS.
+
+Full regression: 430/430 PASS.
+
+Clean clone application: PASS.
+
+Fresh dependency installation: NOT VERIFIED.
+
+He thong da duoc xac minh kha nang trien khai lai tu ma nguon sach, voi dieu kien su dung moi truong tuong thich va du lieu demo da xac minh.
+
+Final system integration status: PASS_WITH_WARNING.
