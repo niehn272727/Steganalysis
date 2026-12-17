@@ -2390,3 +2390,231 @@ Cong viec con lai:
 - Clean-environment reproducibility.
 - Hoan thien README va tai lieu ban giao.
 - Push va Pull Request.
+
+## 30. Final Repository Regression Testing
+
+### 30.1. Muc tieu
+
+Kiem thu toan bo he thong StegaDetect sau khi
+tich hop du 10 mo hinh va dong bo Final Benchmark.
+
+Xac nhan tinh on dinh cua ma nguon, dependency,
+model registry, inference engine, Flask va giao dien.
+
+### 30.2. Repository Status
+
+- Branch: feature/system-final.
+- Tested commit: 325166f.
+- Ahead origin/main: 16 commits.
+- Changed files compared with origin/main: 139.
+- Insertions: 78458.
+- Deletions: 50.
+- Working tree before testing: Clean.
+
+### 30.3. Environment Verification
+
+- Platform: Linux GitHub Codespaces.
+- Python: 3.14.2.
+- Pytest: 9.2.0.
+- Dependency check: PASS.
+- Compile check: PASS.
+
+Cac module duoc kiem tra cu phap:
+
+- app.py
+- inference/
+- evaluation/
+- models/
+- features/
+- benchmarks/
+- tests/
+
+### 30.4. Full Repository Regression
+
+| Item | Result |
+|---|---:|
+| Collected tests | 430 |
+| Passed | 430 |
+| Failed | 0 |
+| Skipped | 0 |
+| Execution time | 46.05 seconds |
+
+Full repository regression: PASS.
+
+So luong test tang tu 411 len 430 sau khi
+tich hop CNN Full va dong bo Final Benchmark.
+
+### 30.5. Model Registry and Loading
+
+| Model ID | Threshold | Status |
+|---|---:|---|
+| spam | 0.5349115729 | PASS |
+| srm | 0.4782532454 | PASS |
+| spam_optimized | 0.5391827822 | PASS |
+| srm_optimized | 0.6550536156 | PASS |
+| spam_full | 0.6686973572 | PASS |
+| srm_full | 0.6683765054 | PASS |
+| cnn | 0.3107031584 | PASS |
+| cnn_full | 0.5282148123 | PASS |
+| audio_optimized | 0.5009183884 | PASS |
+| audio | 0.3291963637 | PASS |
+
+- Registered models: 10/10.
+- Available models: 10/10.
+- Loaded models: 10/10.
+- Missing model files: 0.
+- Valid thresholds: 10/10.
+
+Tat ca mo hinh duoc tai thong qua
+Unified Inference Engine.
+
+### 30.6. Inference Smoke Testing
+
+Su dung cac mau demo:
+
+- cover_3.pgm
+- suniward_3.pgm
+- audio_cover.wav
+- audio_lsb_01.wav
+
+Moi mo hinh duoc kiem thu voi mot mau Cover
+va mot mau Stego.
+
+| Model | Cover prediction | Stego prediction | Correct |
+|---|---:|---:|---:|
+| spam | 1 | 1 | 1/2 |
+| srm | 1 | 1 | 1/2 |
+| spam_optimized | 0 | 0 | 1/2 |
+| srm_optimized | 0 | 1 | 2/2 |
+| spam_full | 0 | 1 | 2/2 |
+| srm_full | 0 | 1 | 2/2 |
+| cnn | 1 | 1 | 1/2 |
+| cnn_full | 1 | 1 | 1/2 |
+| audio_optimized | 0 | 1 | 2/2 |
+| audio | 1 | 1 | 1/2 |
+
+Quy uoc: Cover = 0, Stego = 1.
+
+- Technical PASS: 20/20.
+- Correct predictions: 14/20.
+- TN: 5.
+- FP: 5.
+- FN: 1.
+- TP: 9.
+
+Tat ca score nam trong khoang [0, 1].
+Tat ca label phu hop voi threshold tuong ung.
+
+Technical PASS khong dong nghia voi
+du doan dung nhan trong moi truong hop.
+
+Ket qua demo khong duoc su dung thay the
+ket qua danh gia tren tap Test chinh thuc.
+
+### 30.7. Flask and System Integration
+
+| Test module | Passed |
+|---|---:|
+| System Integration | 27/27 |
+| Final UI | 19/19 |
+| Total | 46/46 |
+
+Execution time: 7.44 seconds.
+
+Cac noi dung kiem thu bao gom:
+
+- Model registry.
+- Model inference.
+- Homepage va static files.
+- Upload va prediction.
+- Input validation.
+- Stage 3 dashboard.
+- External benchmark dashboard.
+- Figure routes.
+- Invalid input handling.
+
+System Integration and Final UI: PASS.
+
+### 30.8. HTTP Verification
+
+| Resource | Expected | Result |
+|---|---:|---|
+| Homepage | 200 | PASS |
+| image_cover_comparison.png | 200 | PASS |
+| audio_cover_comparison.png | 200 | PASS |
+| image_cover_confusion.png | 200 | PASS |
+| fpr_reduction.png | 200 | PASS |
+| final_inference_time.png | 200 | PASS |
+| missing.png | 404 | PASS |
+| summary.json | 404 | PASS |
+| all_metrics.csv | 404 | PASS |
+
+HTTP verification: 9/9 PASS.
+
+Cac figure hop le tra ve MIME type image/png.
+
+### 30.9. Troubleshooting
+
+Trong lan chay smoke test dau tien,
+thu tu tham so predict_file bi dao.
+
+Incorrect:
+
+predict_file(model_id, str(path))
+
+Correct:
+
+predict_file(str(path), model_id)
+
+Da sua lenh kiem thu va chay lai thanh cong.
+
+Khong can thay doi inference/engine.py,
+checkpoint hoac threshold.
+
+### 30.10. Reproduction Commands
+
+```bash
+git status
+python --version
+python -m pytest --version
+pip check
+
+python -m compileall -q app.py inference evaluation models features benchmarks tests
+
+python -m pytest --collect-only -q
+python -m pytest -q --durations=10
+
+python -m pytest tests/test_system_integration.py tests/test_final_ui.py -v --durations=10
+
+git diff --check
+```
+
+### 30.11. Limitations and Remaining Tasks
+
+- CNN Full E1 strict consistency: FAIL.
+- CNN deployment: PASS_WITH_WARNING.
+- External benchmark chi co du lieu Cover.
+- Du lieu demo hien co trong Codespaces
+  nhung chua duoc Git theo doi.
+- Can kiem tra kha nang tai lap tren moi truong sach.
+- Can kiem tra truc quan giao dien desktop, mobile
+  va bo cuc cac bieu do.
+
+Khong huan luyen lai mo hinh.
+Khong thay doi threshold de toi uu tren mau demo.
+
+### 30.12. Final Regression Status
+
+- Full repository tests: 430/430 PASS.
+- Model loading: 10/10 PASS.
+- Inference smoke test: 20/20 PASS.
+- Flask and UI tests: 46/46 PASS.
+- HTTP verification: 9/9 PASS.
+- Dependency check: PASS.
+- Compile check: PASS.
+- Git diff check: PASS.
+
+Cac test chay rieng la kiem tra bo sung,
+khong cong don vao 430 full repository tests.
+
+Final Repository Regression: PASS.
