@@ -3029,3 +3029,125 @@ ket qua nghien cuu trong pham vi da kiem thu.
 
 Khong can thay doi HTML, CSS, checkpoint,
 threshold hoac inference engine sau kiem thu nay.
+
+## 33. Final Figure Audit and Handover Evidence
+
+### 33.1. Muc tieu
+
+Kiem tra tinh toan ven, noi dung hien thi va tinh nhat quan cua cac bieu do phuc vu bao cao nghien cuu va ban giao he thong.
+
+### 33.2. Danh sach minh chung
+
+| Hang muc | Duong dan |
+|---|---|
+| Project Overview | README.md |
+| Integration Documentation | docs/INTEGRATION_NOTE.md |
+| Dataset Documentation | docs/DATA_GUIDE.md |
+| Dataset Handover | docs/TV1_DATASET_HANDOVER.md |
+| System Environment | docs/environment/system_info.txt |
+| Installed Packages | docs/environment/packages.txt |
+| Final Benchmark Report | results/final_integration/benchmark/final_benchmark_report.md |
+| Final Metrics | results/final_integration/benchmark/all_metrics.csv |
+| Inference Consistency | results/final_integration/benchmark/inference_consistency.csv |
+| Sample Audit | results/final_integration/benchmark/sample_audit.csv |
+| Latency Comparison | results/final_integration/benchmark/latency_comparison.csv |
+| Final Benchmark Figures | results/final_integration/benchmark/figures/ |
+| External Benchmark Results | results/final_integration/external/ |
+| External Benchmark Figures | results/final_integration/external/figures/ |
+| CNN Deployment Assessment | results/final_integration/image_cnn/cnn_full/deployment_assessment.json |
+| Demo Preparation | data_tools/prepare_demo_samples.py |
+
+### 33.3. Final Benchmark Figures
+
+| STT | File | Status |
+|---|---|---|
+| 01 | 01_image_pilot_metrics.png | PASS |
+| 02 | 02_image_full_metrics.png | PASS |
+| 03 | 03_audio_full_metrics.png | PASS |
+| 04 | 04_image_full_balanced_accuracy.png | PASS |
+| 05 | 05_image_full_fpr.png | PASS |
+| 06 | 06_image_full_confusion.png | PASS |
+| 07 | 07_audio_full_confusion.png | PASS |
+| 08 | 08_stage3_inference_latency.png | PASS |
+| 09 | 09_external_cover_fpr.png | PASS |
+
+Tat ca 9 bieu do Final Benchmark duoc xuat voi do phan giai 300 DPI.
+
+### 33.4. External Benchmark Figures
+
+| File | Status |
+|---|---|
+| audio_cover_comparison.png | PASS |
+| final_inference_time.png | PASS |
+| fpr_reduction.png | PASS |
+| image_cover_comparison.png | PASS |
+| image_cover_confusion.png | PASS |
+
+Tat ca 5 bieu do External Benchmark duoc xuat voi do phan giai 180 DPI.
+
+### 33.5. Van de phat hien va xu ly
+
+Trong qua trinh kiem tra truc quan, bieu do External Cover FPR su dung chu thich original GPU metrics cho CNN Full E1.
+
+Chu thich nay khong phu hop vi External Benchmark Final duoc thuc hien bang CPU.
+
+Cac thay doi:
+
+- Bo sung tham so note cho ham single_metric().
+- Giu nguyen chu thich cua cac bieu do nghien cuu GPU.
+- Cap nhat chu thich CPU cho bieu do 08 va 09.
+- Giu nguyen trang thai PASS_WITH_WARNING.
+- Loai bo thiet lap grid trung lap.
+- Chuan hoa khoang trang trong ma nguon.
+
+Chu thich moi:
+
+CNN Full E1: CPU inference; deployment PASS_WITH_WARNING.
+
+Khong thay doi checkpoint, threshold, inference engine hoac ket qua thuc nghiem.
+
+### 33.6. Tao lai bieu do
+
+Lenh:
+
+`python -m benchmarks.final_figures`
+
+Ket qua:
+
+- Generated figures: 9/9.
+- Updated figures: 08 and 09.
+- Unchanged figures: 7/7.
+- Figure generation: PASS.
+
+### 33.7. Kiem thu sau khi cap nhat
+
+| Verification | Result |
+|---|---|
+| Python Syntax | PASS |
+| Benchmark Regression | 31/31 PASS |
+| Regression Runtime | 2.39 seconds |
+| Final Benchmark Visual Review | 9/9 PASS |
+| PNG File Integrity | 14/14 PASS |
+| Git Tracked Figures | 14/14 PASS |
+| Git Diff Check | PASS |
+
+Kiem tra PNG bao gom kha nang doc file, kich thuoc anh, thong tin DPI va trang thai Git tracking.
+
+### 33.8. Gioi han
+
+- External Benchmark chi danh gia du lieu Cover.
+- Inference latency duoc tong hop tu cac lan kiem thu lich su, khong phai benchmark dong thoi trong dieu kien kiem soat.
+- CNN Full E1 van co strict consistency FAIL va deployment PASS_WITH_WARNING.
+- Kiem tra truc quan khong thay the kiem thu so lieu tu dong.
+
+### 33.9. Ket luan
+
+Final Benchmark Figure Review: PASS.
+
+Final Figure Integrity: 14/14 PASS.
+
+Benchmark Regression: 31/31 PASS.
+
+Figure Handover Evidence: READY.
+
+Cac bieu do da duoc kiem tra va co the su dung trong bao cao, slide va tai lieu ban giao trong pham vi ket qua da xac minh.

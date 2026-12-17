@@ -172,7 +172,8 @@ def metric_comparison(rows, title, filename):
 
 
 def single_metric(
-    rows, key, title, filename, color
+    rows, key, title, filename, color,
+    note=None
 ):
     fig, ax = plt.subplots(figsize=(10, 5))
 
@@ -207,7 +208,16 @@ def single_metric(
     ax.grid(axis="x", alpha=0.2)
     ax.set_axisbelow(True)
 
-    research_note(fig, rows)
+    if note is None:
+        research_note(fig, rows)
+    else:
+        fig.text(
+            0.5, 0.01,
+            note,
+            ha="center",
+            fontsize=9,
+        )
+
     fig.tight_layout(rect=(0, 0.05, 1, 1))
 
     save(fig, filename)
@@ -331,12 +341,14 @@ def latency_figure():
     fig.text(
         0.5, 0.01,
         "Historical verification runs; "
-        "not a controlled simultaneous speed test.",
+        "not a controlled simultaneous speed test.\n"
+        "* CNN Full E1: CPU inference; "
+        "deployment PASS_WITH_WARNING.",
         ha="center",
         fontsize=9,
     )
 
-    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    fig.tight_layout(rect=(0, 0.09, 1, 1))
 
     save(fig, "08_stage3_inference_latency.png")
 
@@ -403,6 +415,10 @@ def main():
         "External Cover FPR - 50 Samples per Configuration",
         "09_external_cover_fpr.png",
         "#CC6677",
+        note=(
+            "* CNN Full E1: CPU inference; "
+            "deployment PASS_WITH_WARNING."
+        ),
     )
 
     print("\nFINAL FIGURES GENERATED: 9")
