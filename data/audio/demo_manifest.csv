@@ -1,0 +1,11 @@
+demo_file,sample_id,group_id,cover_id,label,payload,split,source,original_file,sample_rate,duration_s,license
+data/audio/cover/cover_0.wav,aud_2078-142845-0037_s3_cover,spk_2078,aud_2078-142845-0037_s3,0,0.0,test,LibriSpeech-dev-clean,data/processed/audio/cover/2078/aud_2078-142845-0037_s3.wav,16000,3,CC BY 4.0
+data/audio/stego/stego_0.wav,aud_2078-142845-0037_s3_lsb_0.1,spk_2078,aud_2078-142845-0037_s3,1,0.1,test,LibriSpeech-dev-clean,data/processed/audio/lsb_0.1/2078/aud_2078-142845-0037_s3.wav,16000,3,CC BY 4.0
+data/audio/cover/cover_1.wav,aud_2078-142845-0004_s4_cover,spk_2078,aud_2078-142845-0004_s4,0,0.0,test,LibriSpeech-dev-clean,data/processed/audio/cover/2078/aud_2078-142845-0004_s4.wav,16000,3,CC BY 4.0
+data/audio/stego/stego_1.wav,aud_2078-142845-0004_s4_lsb_0.2,spk_2078,aud_2078-142845-0004_s4,1,0.2,test,LibriSpeech-dev-clean,data/processed/audio/lsb_0.2/2078/aud_2078-142845-0004_s4.wav,16000,3,CC BY 4.0
+data/audio/cover/cover_2.wav,aud_84-121550-0029_s0_cover,spk_84,aud_84-121550-0029_s0,0,0.0,test,LibriSpeech-dev-clean,data/processed/audio/cover/84/aud_84-121550-0029_s0.wav,16000,3,CC BY 4.0
+data/audio/stego/stego_2.wav,aud_84-121550-0029_s0_lsb_0.4,spk_84,aud_84-121550-0029_s0,1,0.4,test,LibriSpeech-dev-clean,data/processed/audio/lsb_0.4/84/aud_84-121550-0029_s0.wav,16000,3,CC BY 4.0
+data/audio/cover/cover_3.wav,aud_1673-143396-0020_s3_cover,spk_1673,aud_1673-143396-0020_s3,0,0.0,test,LibriSpeech-dev-clean,data/processed/audio/cover/1673/aud_1673-143396-0020_s3.wav,16000,3,CC BY 4.0
+data/audio/stego/stego_3.wav,aud_1673-143396-0020_s3_lsb_0.1,spk_1673,aud_1673-143396-0020_s3,1,0.1,test,LibriSpeech-dev-clean,data/processed/audio/lsb_0.1/1673/aud_1673-143396-0020_s3.wav,16000,3,CC BY 4.0
+data/audio/cover/cover_4.wav,aud_2078-142845-0030_s0_cover,spk_2078,aud_2078-142845-0030_s0,0,0.0,test,LibriSpeech-dev-clean,data/processed/audio/cover/2078/aud_2078-142845-0030_s0.wav,16000,3,CC BY 4.0
+data/audio/stego/stego_4.wav,aud_2078-142845-0030_s0_lsb_0.2,spk_2078,aud_2078-142845-0030_s0,1,0.2,test,LibriSpeech-dev-clean,data/processed/audio/lsb_0.2/2078/aud_2078-142845-0030_s0.wav,16000,3,CC BY 4.0
