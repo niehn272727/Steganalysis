@@ -572,6 +572,12 @@ python -m pytest tests/test_system_integration.py tests/test_final_ui.py -v
 | HTTP Route Verification | 9/9 PASS |
 | Dependency Check | PASS |
 | Desktop and Mobile Manual Checklist | 18/18 PASS |
+| Final Browser Console | 0 errors |
+| Final Browser Issues | 0 issues |
+| Favicon HTTP Verification | 200 OK |
+| Lazy Image Dimensions | 25/25 PASS |
+| Post-UI Regression | 430/430 PASS |
+| Post-UI Regression Runtime | 125.04 seconds |
 
 Technical Smoke Test xác nhận 20 lượt inference thực thi đúng giao diện kỹ thuật, không có nghĩa cả 20 mẫu đều được phân loại chính xác.
 
