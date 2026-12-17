@@ -2917,3 +2917,115 @@ Fresh dependency installation: NOT VERIFIED.
 He thong da duoc xac minh kha nang trien khai lai tu ma nguon sach, voi dieu kien su dung moi truong tuong thich va du lieu demo da xac minh.
 
 Final system integration status: PASS_WITH_WARNING.
+
+## Final UI - Desktop and Mobile Responsive Verification
+
+### 1. Muc tieu
+
+Kiem tra giao dien StegaDetect sau khi tich hop day du
+10 cau hinh mo hinh, ket qua Stage 3 va External Benchmark.
+
+### 2. Moi truong kiem thu
+
+- Deployment: GitHub Codespaces.
+- Backend: Flask.
+- Browser: Google Chrome.
+- Port: 5000.
+- Desktop: kiem tra truc quan tren trinh duyet.
+- Mobile: Chrome DevTools Responsive Mode.
+- Mobile viewport: 390 x 844 pixels.
+- Test date: 2026-12-17.
+
+### 3. Kiem tra giao dien
+
+| Hang muc | Ket qua |
+|---|---|
+| Header va System Online | PASS |
+| System Overview | PASS |
+| Upload File | PASS |
+| Model Selection | PASS |
+| Analysis Button | PASS |
+| Input Preview | PASS |
+| Analysis Result | PASS |
+| Model Registry 10/10 | PASS |
+| Processing Pipeline | PASS |
+| Baseline Image Evaluation | PASS |
+| Baseline Audio Evaluation | PASS |
+| Baseline Figures | PASS |
+| Image ML Optimization | PASS |
+| External Evaluation | PASS |
+| Stage 3 Evaluation | PASS |
+| External Benchmark Final | PASS |
+| Horizontal Table Scrolling | PASS |
+| Footer | PASS |
+
+Tong ket checklist: 18/18 PASS.
+
+### 4. Kiem thu phan tich tren Mobile
+
+- Input: cover_3.pgm.
+- Model: SPAM-686 + XGBoost (Full E3).
+- Format: PGM.
+- Image size: 256 x 256.
+- Color mode: Grayscale.
+- Bit depth: 8-bit.
+- Stego score: 60.78%.
+- Classification threshold: 66.87%.
+- Expected label: Cover.
+- Predicted label: Cover.
+- Input Preview: PASS.
+- Result Rendering: PASS.
+- Overall: PASS.
+
+Diem du doan nho hon nguong phan loai.
+He thong tra ve nhan Cover dung voi nhan thuc te.
+
+### 5. Kiem tra Responsive Layout
+
+- Cac the thong tin tu sap xep theo kich thuoc man hinh.
+- Danh sach mo hinh chuyen sang bo cuc mot cot.
+- Processing Pipeline chuyen sang chieu doc.
+- Bang so lieu co thanh cuon ngang rieng.
+- Bieu do co gian theo chieu rong khung hien thi.
+- Footer tu xuong dong va can giua.
+- Khong ghi nhan loi tran khung nghiem trong
+  trong cac khu vuc da kiem tra.
+
+### 6. Kiem tra so lieu hien thi
+
+- Available models: 10/10.
+- Stage 3 Image Test: 4500 samples.
+- Stage 3 Audio Test: 3060 samples.
+- Strict Verified Models: 3/4.
+- Assessed Predictions: 16560.
+- Matching Predictions: 16559.
+- CNN Full E1: PASS_WITH_WARNING.
+- CNN Strict Consistency: FAIL.
+- External Image Cover: 50 samples.
+- External Audio Cover: 50 samples.
+- External Model Configurations: 10.
+- External Final Predictions: 500.
+- External Cover Evaluation: COMPLETE.
+
+### 7. Gioi han kiem thu
+
+- Mobile duoc kiem tra bang Chrome DevTools,
+  chua kiem thu tren thiet bi di dong that.
+- Chua kiem tra day du cac trinh duyet va viewport khac.
+- Mot so chu trong bieu do nho tren man hinh mobile.
+- Kiem thu upload truc quan tren mobile su dung mot
+  mau anh Cover, khong thay the bo regression test.
+- External Benchmark hien chi co du lieu Cover.
+- Canh bao sai lech GPU/CPU cua CNN duoc giu nguyen.
+
+### 8. Ket luan
+
+Final UI Verification: PASS.
+Responsive UI Verification: PASS.
+Manual UI Checklist: 18/18 PASS.
+
+Giao dien dap ung yeu cau demo va trinh bay
+ket qua nghien cuu trong pham vi da kiem thu.
+
+Khong can thay doi HTML, CSS, checkpoint,
+threshold hoac inference engine sau kiem thu nay.
