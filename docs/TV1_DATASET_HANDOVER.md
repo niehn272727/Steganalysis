@@ -75,7 +75,7 @@ Dấu vân tay Val/Test (SHA-256 rút gọn của danh sách `sample_id`, dùng 
 
 Quyết định: [giữ split hiện có vì không phát hiện leakage]. Val và Test giữ cố định cho E0/E1/E2; ngưỡng và mô hình chọn trên Val, Test chỉ dùng đánh giá cuối.
 
-Giới tính người nói theo tập: Giới tính người nói theo tập: Train 16 nữ / 12 nam; Val 1 nữ / 5 nam; Test 3 nữ / 3 nam. 
+Giới tính người nói theo tập: Giới tính người nói theo tập: Train 16 nữ / 12 nam; Val 1 nữ / 5 nam; Test 3 nữ / 3 nam.
 Chia theo người nói ngẫu nhiên nên giới tính giữa các tập có thể lệch; đây là hạn chế cần ghi nhận khi diễn giải kết quả âm thanh.
 
 ## 5. Train cân bằng E1 và trọng số E2
@@ -116,8 +116,8 @@ Danh sách E1: `data/metadata/train_balanced_E1.csv` (21.112 dòng: 14.000 ảnh
 
 ## 8. Đường dẫn dataset và tái lập
 
-- Ảnh: https://zenodo.org/records/4884116 (cover.rar, Wow.rar, Suniward.rar) · 
-- Âm thanh (`audio_full.zip`, giải nén vào `data/processed/audio/`): 
+- Ảnh: https://zenodo.org/records/4884116 (cover.rar, Wow.rar, Suniward.rar) ·
+- Âm thanh (`audio_full.zip`, giải nén vào `data/processed/audio/`):
 - Hướng dẫn dựng dữ liệu: `docs/DATA_GUIDE.md` (mục 4).
 - Link Drive: https://drive.google.com/drive/folders/1yvNc78P5m2ZFTFGssB7X3DZsrS9oVIOI
 
